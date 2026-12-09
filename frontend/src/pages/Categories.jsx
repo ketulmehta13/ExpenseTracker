@@ -14,9 +14,9 @@ import CategoryIcon from '../components/CategoryIcon';
 import { categoryColor } from '../lib/categoryColors';
 import { usePlan } from '../context/PlanContext';
 
-/* ── 10 clearly different color swatches (brand #0d3a35 first) ── */
+/* ── 10 clearly different color swatches (brand blue #1a73e8 first) ── */
 const PRESET_COLORS = [
-    '#0d3a35', '#0d9488', '#0284c7', '#4f46e5', '#7c3aed',
+    '#1a73e8', '#0d9488', '#0284c7', '#4f46e5', '#7c3aed',
     '#db2777', '#dc2626', '#ea580c', '#d97706', '#65a30d',
 ];
 

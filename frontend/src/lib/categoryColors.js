@@ -28,7 +28,7 @@ export const categoryColor = (name = '') => {
 };
 
 /** Colours for a chart's categories: each keeps its own colour unless an earlier one took it. */
-const CHART_COLORS = ['#0d9488', '#ea580c', '#4f46e5', '#0284c7', '#db2777', '#d97706', '#7c3aed', '#65a30d', '#dc2626', NEUTRAL, '#0d3a35'];
+const CHART_COLORS = ['#0d9488', '#ea580c', '#4f46e5', '#0284c7', '#db2777', '#d97706', '#7c3aed', '#65a30d', '#dc2626', NEUTRAL, '#1a73e8'];
 
 export const distinctCategoryColors = (names) => {
     const used = new Set();

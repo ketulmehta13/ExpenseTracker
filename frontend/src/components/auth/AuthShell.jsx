@@ -11,7 +11,7 @@ import logoIcon from '../../assets/logo-icon.webp';
 const AuthShell = ({ children }) => (
     <div className="relative min-h-screen overflow-hidden bg-background">
         <div className="pointer-events-none absolute -top-48 -left-40 h-[30rem] w-[30rem] rounded-full bg-primary/10 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-48 -right-40 h-[30rem] w-[30rem] rounded-full bg-emerald-400/10 blur-[120px]" />
+        <div className="pointer-events-none absolute -bottom-48 -right-40 h-[30rem] w-[30rem] rounded-full bg-sky-300/15 blur-[120px]" />
 
         <Link
             to="/"

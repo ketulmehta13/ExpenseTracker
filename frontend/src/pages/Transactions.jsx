@@ -344,7 +344,7 @@ const Transactions = () => {
                     <p className="text-xs text-muted-foreground whitespace-nowrap">
                         Spent <span className="font-semibold text-red-600 dark:text-red-400">{formatCurrency(totals.expense)}</span>
                         <span className="mx-1.5">·</span>
-                        Earned <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatCurrency(totals.income)}</span>
+                        Earned <span className="font-semibold text-income">{formatCurrency(totals.income)}</span>
                     </p>
                 </div>
 

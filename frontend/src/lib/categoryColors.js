@@ -27,15 +27,11 @@ export const categoryColor = (name = '') => {
     return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
 };
 
-/** Colours for a chart's categories: each keeps its own colour unless an earlier one took it. */
-const CHART_COLORS = ['#0d9488', '#ea580c', '#4f46e5', '#0284c7', '#db2777', '#d97706', '#7c3aed', '#65a30d', '#dc2626', NEUTRAL, '#1a73e8'];
+/** Shades of the theme blue, darkest first, so the charts stay in one colour family. */
+const BLUE_SHADES = ['#0b57d0', '#1a73e8', '#4c8df6', '#7baaf7', '#a8c7fa', '#c9dcfc', '#08439e', '#2f80ed'];
 
-export const distinctCategoryColors = (names) => {
-    const used = new Set();
-    return names.map((name) => {
-        let color = categoryColor(name);
-        if (used.has(color)) color = CHART_COLORS.find((c) => !used.has(c)) ?? color;
-        used.add(color);
-        return color;
-    });
-};
+/**
+ * Colours for a chart's categories, given in order from largest to smallest:
+ * the largest gets the darkest blue and each smaller one a lighter shade.
+ */
+export const distinctCategoryColors = (names) => names.map((_, i) => BLUE_SHADES[i % BLUE_SHADES.length]);

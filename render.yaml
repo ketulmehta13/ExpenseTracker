@@ -35,8 +35,8 @@ services:
         value: openai/gpt-oss-120b
       - key: LLM_API_KEY
         sync: false
-      # The chatbot's ChatGroq key: dashboard only. Without it, it falls back to LLM_API_KEY above
-      - key: GROQ_API_KEY
-        sync: false
+      # CHATBOT (disabled): the chatbot's ChatGroq key: dashboard only. Without it, it falls back to LLM_API_KEY above
+      # - key: GROQ_API_KEY
+      #   sync: false
       - key: METRICS_TOKEN
         generateValue: true

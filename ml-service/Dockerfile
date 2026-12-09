@@ -10,10 +10,11 @@ RUN pip install -r requirements.txt
 
 COPY app ./app
 COPY training ./training
-COPY knowledge ./knowledge
-# Build the chatbot's FAISS index into the image (Render's free disk doesn't survive a restart).
-# This also bakes in the embedding model, so a new server never downloads it
-RUN python -m training.build_index
+# CHATBOT (disabled):
+# COPY knowledge ./knowledge
+# # Build the chatbot's FAISS index into the image (Render's free disk doesn't survive a restart).
+# # This also bakes in the embedding model, so a new server never downloads it
+# RUN python -m training.build_index
 # The same for the bill-scanning OCR models: reading a blank page once downloads them
 RUN python -c "import numpy as np; from app.receipts.ocr import load_engine; load_engine()(np.full((64, 64, 3), 255, np.uint8))"
 # Train during the build: fixed seeds make it reproducible, the model always matches the

@@ -12,14 +12,14 @@ rapidfuzz==3.14.6
 langchain-core==1.7.6
 langchain-ollama==1.1.0
 langchain-openai==1.7.2
-# The RAG chatbot: LangChain + Groq, MiniLM embeddings (ONNX, no PyTorch), FAISS, loaders
-langchain==1.4.9
-langchain-community==0.4.2
-langchain-groq==1.1.3
-langchain-text-splitters==1.1.3
-fastembed==0.9.0
-faiss-cpu==1.15.1
-pypdf==6.21.4
+# CHATBOT (disabled): the RAG chatbot: LangChain + Groq, MiniLM embeddings (ONNX, no PyTorch), FAISS, loaders
+# langchain==1.4.9
+# langchain-community==0.4.2
+# langchain-groq==1.1.3
+# langchain-text-splitters==1.1.3
+# fastembed==0.9.0
+# faiss-cpu==1.15.1
+# pypdf==6.21.4
 # Monitoring
 prometheus-client==0.26.0
 # Bill scanning: OpenCV clean-up, OCR (PP-OCR models on ONNX Runtime), PDFs, file uploads

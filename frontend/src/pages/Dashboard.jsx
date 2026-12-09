@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-    TrendingUp, TrendingDown, Wallet, Calendar, RefreshCw
+    TrendingUp, TrendingDown, Wallet, Calendar, RefreshCw, ArrowRight
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
     ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
     Tooltip as RTooltip, PieChart, Pie, Cell, Legend
@@ -171,7 +172,7 @@ const Dashboard = () => {
 
     /* ── Recent activity (last 8) ── */
     const recentActivity = React.useMemo(
-        () => allTransactions.slice(0, 8),
+        () => allTransactions.slice(0, 5),
         [allTransactions]
     );
 
@@ -317,10 +318,10 @@ const Dashboard = () => {
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Income vs Expense bar chart */}
-                    <div className="rounded-2xl border border-border bg-card p-5">
+                    <div className="flex flex-col rounded-2xl border border-border bg-card p-5">
                         <h3 className="font-semibold text-foreground mb-0.5">Income vs Expenses</h3>
-                        <p className="text-xs text-muted-foreground mb-4">Last 6 months</p>
-                        <div style={{ height: 260 }}>
+                        <p className="text-xs text-muted-foreground mb-3">Last 6 months</p>
+                        <div className="min-h-[220px] flex-1">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={barData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                                     <XAxis
@@ -352,22 +353,32 @@ const Dashboard = () => {
 
                     {/* Recent Activity */}
                     <div className="rounded-2xl border border-border bg-card p-5">
-                        <h3 className="font-semibold text-foreground mb-0.5">Recent Activity</h3>
-                        <p className="text-xs text-muted-foreground mb-4">Your latest transactions</p>
+                        <div className="mb-3 flex items-start justify-between gap-3">
+                            <div>
+                                <h3 className="font-semibold text-foreground mb-0.5">Recent Activity</h3>
+                                <p className="text-xs text-muted-foreground">Your latest transactions</p>
+                            </div>
+                            <Link
+                                to="/dashboard/transactions"
+                                className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-muted/60 transition-colors"
+                            >
+                                View all <ArrowRight size={14} />
+                            </Link>
+                        </div>
                         {recentActivity.length === 0 ? (
                             <EmptyState
                                 title="No activity yet"
                                 description="Your recent transactions will appear here."
                             />
                         ) : (
-                            <div className="space-y-1">
+                            <div className="divide-y divide-border/60">
                                 {recentActivity.map((t) => (
                                     <div
                                         key={t.id}
-                                        className="flex items-center justify-between rounded-xl px-3 py-2.5 hover:bg-muted/50 transition-colors"
+                                        className="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-muted/50 transition-colors"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold ${t.type === 'INCOME' ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'
+                                            <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${t.type === 'INCOME' ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'
                                                 }`}>
                                                 {(t.category_name || t.title || '?')[0].toUpperCase()}
                                             </div>

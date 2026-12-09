@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Loader2, Eye, EyeOff, Check } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { checkUsernameAvailable } from '../services/api';
 import { getAuthErrorMessage } from '../lib/authErrors';
-import logoIcon from '../assets/logo-icon.webp';
+import AuthShell from '../components/auth/AuthShell';
 import EmailCodeForm from '../components/auth/EmailCodeForm';
 import GoogleButton from '../components/auth/GoogleButton';
 
@@ -90,56 +90,7 @@ const Register = () => {
     });
 
     return (
-        <div className="min-h-screen flex bg-background">
-            {/* ── LEFT PANEL — Green Branded Panel (Desktop) ── */}
-            <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-[#0d3a35] via-[#107555] to-[#093c2f] p-12 relative overflow-hidden text-white shadow-2xl">
-                <div className="absolute top-[-10%] right-[-10%] w-80 h-80 rounded-full bg-white/10 blur-[90px] pointer-events-none" />
-                <div className="absolute bottom-[-10%] left-[-10%] w-80 h-80 rounded-full bg-[#059669]/20 blur-[90px] pointer-events-none" />
-
-                <div className="flex items-center gap-3 relative z-10">
-                    <img src={logoIcon} alt="Expense Tracker" className="h-10 w-10 rounded-xl object-contain bg-white/15 p-1 backdrop-blur-md shadow-md" />
-                    <span className="font-display text-xl font-bold text-white tracking-tight">Expense Tracker</span>
-                </div>
-
-                <div className="relative z-10 space-y-6">
-                    <div>
-                        <p className="text-white/70 text-xs font-semibold tracking-widest uppercase mb-3 bg-white/10 px-3 py-1 rounded-full inline-block backdrop-blur-sm">
-                            ✦ Free & Simple Setup
-                        </p>
-                        <h1 className="font-display text-5xl font-bold text-white leading-tight">
-                            Start tracking.<br />
-                            <span className="text-[#a7f3d0] italic">Start growing.</span>
-                        </h1>
-                        <p className="mt-4 text-white/80 text-base leading-relaxed max-w-sm">
-                            Create your account in under 30 seconds and take control of your financial journey today.
-                        </p>
-                    </div>
-
-                    <div className="space-y-3 pt-2">
-                        {[
-                            'Free forever — no hidden fees or subscriptions',
-                            'Clear visual breakdown of monthly budgets & categories',
-                            'Encrypted & private — your transactions belong to you',
-                        ].map((feat) => (
-                            <div key={feat} className="flex items-center gap-3 text-white/90">
-                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                                    <Check size={14} className="text-[#a7f3d0]" />
-                                </div>
-                                <span className="text-sm font-medium">{feat}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <p className="relative z-10 text-white/50 text-xs">© 2026 Expense Tracker by Ketul Mehta</p>
-            </div>
-
-            {/* ── RIGHT PANEL — Registration Form ── */}
-            <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 bg-background">
-                <div className="mb-8 flex flex-col items-center lg:hidden">
-                    <img src={logoIcon} alt="Expense Tracker" className="h-12 w-12 rounded-2xl object-contain mb-3 shadow-md shadow-primary/20" />
-                    <h1 className="font-display text-2xl font-bold text-foreground">Expense Tracker</h1>
-                </div>
+        <AuthShell>
 
                 {confirmationSentTo ? (
                     <EmailCodeForm
@@ -263,8 +214,7 @@ const Register = () => {
                         </p>
                     </div>
                 )}
-            </div>
-        </div>
+        </AuthShell>
     );
 };
 

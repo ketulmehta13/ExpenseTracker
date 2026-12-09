@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Loader2, Eye, EyeOff, TrendingUp, PieChart, ShieldCheck } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { getAuthErrorMessage } from '../lib/authErrors';
-import logoIcon from '../assets/logo-icon.webp';
+import AuthShell from '../components/auth/AuthShell';
 import EmailCodeForm from '../components/auth/EmailCodeForm';
 import GoogleButton from '../components/auth/GoogleButton';
 
@@ -61,61 +61,7 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex bg-background">
-            {/* ── LEFT PANEL — Green Branded Panel (Desktop) ── */}
-            <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-[#0d3a35] via-[#107555] to-[#093c2f] p-12 relative overflow-hidden text-white shadow-2xl">
-                {/* Decorative ambient elements */}
-                <div className="absolute top-[-10%] right-[-10%] w-80 h-80 rounded-full bg-white/10 blur-[90px] pointer-events-none" />
-                <div className="absolute bottom-[-10%] left-[-10%] w-80 h-80 rounded-full bg-[#059669]/20 blur-[90px] pointer-events-none" />
-
-                {/* Logo */}
-                <div className="flex items-center gap-3 relative z-10">
-                    <img src={logoIcon} alt="Expense Tracker" className="h-10 w-10 rounded-xl object-contain bg-white/15 p-1 backdrop-blur-md shadow-md" />
-                    <span className="font-display text-xl font-bold text-white tracking-tight">Expense Tracker</span>
-                </div>
-
-                {/* Hero text */}
-                <div className="relative z-10 space-y-6">
-                    <div>
-                        <p className="text-white/60 text-[11px] font-semibold tracking-[0.18em] uppercase mb-4 bg-white/10 px-3 py-1 rounded-full inline-block">
-                            Personal Finance
-                        </p>
-                        <h1 className="font-display text-5xl font-bold text-white leading-[1.1] tracking-tight">
-                            Your money,<br />
-                            <span className="text-[#a7f3d0] italic">clear as day.</span>
-                        </h1>
-                        <p className="mt-3 text-white/60 text-sm font-medium">
-                            Spend less time tracking. Know exactly where you stand.
-                        </p>
-                    </div>
-
-                    {/* Feature bullet pills */}
-                    <div className="space-y-3 pt-2">
-                        {[
-                            { icon: TrendingUp, label: 'Track every rupee with instant insights' },
-                            { icon: PieChart, label: 'Visual monthly trends and category breakdown' },
-                            { icon: ShieldCheck, label: 'Secure & encrypted — your data stays private' },
-                        ].map(({ icon: Icon, label }) => (
-                            <div key={label} className="flex items-center gap-3 text-white/90">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-                                    <Icon size={16} className="text-[#a7f3d0]" />
-                                </div>
-                                <span className="text-sm font-medium">{label}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <p className="relative z-10 text-white/50 text-xs">© 2026 Expense Tracker by Ketul Mehta</p>
-            </div>
-
-            {/* ── RIGHT PANEL — Login Form ── */}
-            <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 bg-background">
-                {/* Mobile logo */}
-                <div className="mb-8 flex flex-col items-center lg:hidden">
-                    <img src={logoIcon} alt="Expense Tracker" className="h-12 w-12 rounded-2xl object-contain mb-3 shadow-md shadow-primary/20" />
-                    <h1 className="font-display text-2xl font-bold text-foreground">Expense Tracker</h1>
-                </div>
+        <AuthShell>
 
                 {confirmEmail ? (
                     <EmailCodeForm
@@ -210,8 +156,7 @@ const Login = () => {
                     </p>
                 </div>
                 )}
-            </div>
-        </div>
+        </AuthShell>
     );
 };
 

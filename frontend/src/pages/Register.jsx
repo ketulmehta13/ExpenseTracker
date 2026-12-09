@@ -104,12 +104,12 @@ const Register = () => {
                     />
                 ) : (
                     <div className="w-full">
-                        <AuthHeader title="Create account" subtitle="Start tracking your expenses. It's free." />
+                        <AuthHeader title="Create account" subtitle="Free to use. See where your money goes from your first entry." />
 
                         <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
                             {/* Username */}
                             <div>
-                                <label htmlFor="username" className="block text-sm font-semibold text-foreground mb-1.5">
+                                <label htmlFor="username" className="block text-sm font-medium text-muted-foreground mb-1.5">
                                     Username
                                 </label>
                                 <input
@@ -128,7 +128,7 @@ const Register = () => {
 
                             {/* Email */}
                             <div>
-                                <label htmlFor="reg-email" className="block text-sm font-semibold text-foreground mb-1.5">
+                                <label htmlFor="reg-email" className="block text-sm font-medium text-muted-foreground mb-1.5">
                                     Email address
                                 </label>
                                 <input
@@ -147,7 +147,7 @@ const Register = () => {
 
                             {/* Password */}
                             <div>
-                                <label htmlFor="reg-password" className="block text-sm font-semibold text-foreground mb-1.5">
+                                <label htmlFor="reg-password" className="block text-sm font-medium text-muted-foreground mb-1.5">
                                     Password
                                 </label>
                                 <div className="relative">
@@ -201,7 +201,7 @@ const Register = () => {
 
                         <GoogleButton label="Sign up with Google" />
 
-                        <p className="mt-6 border-t border-border pt-4 text-center text-sm text-muted-foreground">
+                        <p className="mt-5 text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
                             <Link to="/login" className="font-semibold text-primary hover:underline transition-colors">
                                 Sign in

@@ -75,12 +75,12 @@ const Login = () => {
                     />
                 ) : (
                 <div className="w-full">
-                    <AuthHeader title="Welcome back" subtitle="Sign in to see where your money goes." />
+                    <AuthHeader title="Welcome back" subtitle="Your transactions, budgets and reports are saved to your account." />
 
                     <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
                         {/* Email */}
                         <div>
-                            <label htmlFor="email" className="block text-sm font-semibold text-foreground mb-1.5">
+                            <label htmlFor="email" className="block text-sm font-medium text-muted-foreground mb-1.5">
                                 Email address
                             </label>
                             <input
@@ -98,7 +98,7 @@ const Login = () => {
                         {/* Password */}
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
-                                <label htmlFor="password" className="block text-sm font-semibold text-foreground">
+                                <label htmlFor="password" className="block text-sm font-medium text-muted-foreground">
                                     Password
                                 </label>
                                 <Link
@@ -143,7 +143,7 @@ const Login = () => {
 
                     <GoogleButton />
 
-                    <p className="mt-6 border-t border-border pt-4 text-center text-sm text-muted-foreground">
+                    <p className="mt-5 text-center text-sm text-muted-foreground">
                         Don't have an account?{' '}
                         <Link to="/register" className="font-semibold text-primary hover:underline transition-colors">
                             Create one

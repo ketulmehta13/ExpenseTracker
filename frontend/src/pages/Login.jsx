@@ -77,7 +77,7 @@ const Login = () => {
                 <div className="w-full">
                     <AuthHeader title="Welcome back" subtitle="Sign in to see where your money goes." />
 
-                    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                    <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
                         {/* Email */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-semibold text-foreground mb-1.5">
@@ -91,7 +91,7 @@ const Login = () => {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="you@example.com"
-                                className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition shadow-sm"
+                                className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition shadow-sm"
                             />
                         </div>
 
@@ -117,7 +117,7 @@ const Login = () => {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Enter your password"
-                                    className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition shadow-sm"
+                                    className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 pr-12 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition shadow-sm"
                                 />
                                 <button
                                     type="button"
@@ -134,7 +134,7 @@ const Login = () => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:opacity-95 active:scale-[.98] disabled:opacity-60"
+                            className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:opacity-95 active:scale-[.98] disabled:opacity-60"
                         >
                             {isLoading && <Loader2 size={16} className="animate-spin" />}
                             {isLoading ? 'Signing in…' : 'Sign in'}
@@ -143,7 +143,7 @@ const Login = () => {
 
                     <GoogleButton />
 
-                    <p className="mt-7 border-t border-border pt-5 text-center text-sm text-muted-foreground">
+                    <p className="mt-6 border-t border-border pt-4 text-center text-sm text-muted-foreground">
                         Don't have an account?{' '}
                         <Link to="/register" className="font-semibold text-primary hover:underline transition-colors">
                             Create one

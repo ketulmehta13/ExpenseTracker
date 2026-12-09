@@ -82,7 +82,7 @@ const Register = () => {
             if (key === 'email') setEmail(e.target.value);
             if (key === 'password') setPassword(e.target.value);
         },
-        className: `w-full rounded-xl border px-4 py-3 text-sm bg-card text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 transition shadow-sm ${
+        className: `w-full rounded-xl border px-3.5 py-2.5 text-sm bg-card text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 transition shadow-sm ${
             fieldErrors[key]
                 ? 'border-destructive focus:ring-destructive/30'
                 : 'border-border focus:ring-ring/30 focus:border-ring'
@@ -106,7 +106,7 @@ const Register = () => {
                     <div className="w-full">
                         <AuthHeader title="Create account" subtitle="Start tracking your expenses. It's free." />
 
-                        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                        <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
                             {/* Username */}
                             <div>
                                 <label htmlFor="username" className="block text-sm font-semibold text-foreground mb-1.5">
@@ -192,7 +192,7 @@ const Register = () => {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:opacity-95 active:scale-[.98] disabled:opacity-60"
+                                className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:opacity-95 active:scale-[.98] disabled:opacity-60"
                             >
                                 {isLoading && <Loader2 size={16} className="animate-spin" />}
                                 {isLoading ? 'Creating account…' : 'Create account'}
@@ -201,7 +201,7 @@ const Register = () => {
 
                         <GoogleButton label="Sign up with Google" />
 
-                        <p className="mt-7 border-t border-border pt-5 text-center text-sm text-muted-foreground">
+                        <p className="mt-6 border-t border-border pt-4 text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
                             <Link to="/login" className="font-semibold text-primary hover:underline transition-colors">
                                 Sign in

@@ -52,7 +52,7 @@ const GoogleButton = ({ label = 'Continue with Google' }) => {
                 type="button"
                 onClick={handleClick}
                 disabled={redirecting}
-                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-border bg-card py-3 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted active:scale-[.98] disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-border bg-card py-2.5 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted active:scale-[.98] disabled:opacity-60"
             >
                 {redirecting ? <Loader2 size={16} className="animate-spin" /> : <GoogleLogo />}
                 {redirecting ? 'Opening Google…' : label}

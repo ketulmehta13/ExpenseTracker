@@ -5,7 +5,7 @@ import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { checkUsernameAvailable } from '../services/api';
 import { getAuthErrorMessage } from '../lib/authErrors';
-import AuthShell from '../components/auth/AuthShell';
+import AuthShell, { AuthHeader } from '../components/auth/AuthShell';
 import EmailCodeForm from '../components/auth/EmailCodeForm';
 import GoogleButton from '../components/auth/GoogleButton';
 
@@ -103,18 +103,13 @@ const Register = () => {
                         backLabel="Use a different email"
                     />
                 ) : (
-                    <div className="w-full max-w-sm">
-                        <div className="mb-7">
-                            <h2 className="font-display text-3xl font-bold text-foreground">Create account</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                Start tracking your expenses today — it's free.
-                            </p>
-                        </div>
+                    <div className="w-full">
+                        <AuthHeader title="Create account" subtitle="Start tracking your expenses. It's free." />
 
                         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                             {/* Username */}
                             <div>
-                                <label htmlFor="username" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="username" className="block text-sm font-semibold text-foreground mb-1.5">
                                     Username
                                 </label>
                                 <input
@@ -133,7 +128,7 @@ const Register = () => {
 
                             {/* Email */}
                             <div>
-                                <label htmlFor="reg-email" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="reg-email" className="block text-sm font-semibold text-foreground mb-1.5">
                                     Email address
                                 </label>
                                 <input
@@ -152,7 +147,7 @@ const Register = () => {
 
                             {/* Password */}
                             <div>
-                                <label htmlFor="reg-password" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="reg-password" className="block text-sm font-semibold text-foreground mb-1.5">
                                     Password
                                 </label>
                                 <div className="relative">
@@ -206,7 +201,7 @@ const Register = () => {
 
                         <GoogleButton label="Sign up with Google" />
 
-                        <p className="mt-6 text-center text-sm text-muted-foreground">
+                        <p className="mt-7 border-t border-border pt-5 text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
                             <Link to="/login" className="font-semibold text-primary hover:underline transition-colors">
                                 Sign in

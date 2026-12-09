@@ -71,7 +71,7 @@ const EmailCodeForm = ({ email, onVerified, onBack, backLabel = 'Back' }) => {
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div>
-                    <label htmlFor="email-code" className="block text-sm font-medium text-foreground mb-1.5">
+                    <label htmlFor="email-code" className="block text-sm font-semibold text-foreground mb-1.5">
                         Confirmation code
                     </label>
                     <input

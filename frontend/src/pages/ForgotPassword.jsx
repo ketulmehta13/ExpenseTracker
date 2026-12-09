@@ -69,7 +69,7 @@ const ForgotPassword = () => {
 
                         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                             <div>
-                                <label htmlFor="fp-email" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="fp-email" className="block text-sm font-semibold text-foreground mb-1.5">
                                     Email address
                                 </label>
                                 <div className="relative">

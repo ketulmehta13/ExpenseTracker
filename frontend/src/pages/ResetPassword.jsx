@@ -106,7 +106,7 @@ const ResetPassword = () => {
 
                         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                             <div>
-                                <label htmlFor="rp-password" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="rp-password" className="block text-sm font-semibold text-foreground mb-1.5">
                                     New password
                                 </label>
                                 <div className="relative">
@@ -135,7 +135,7 @@ const ResetPassword = () => {
                             </div>
 
                             <div>
-                                <label htmlFor="rp-confirm" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="rp-confirm" className="block text-sm font-semibold text-foreground mb-1.5">
                                     Confirm new password
                                 </label>
                                 <input

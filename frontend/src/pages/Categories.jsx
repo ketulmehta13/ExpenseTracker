@@ -11,6 +11,7 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import ConfirmModal from '../components/ConfirmModal';
 import CategoryIcon from '../components/CategoryIcon';
+import { categoryColor } from '../lib/categoryColors';
 import { usePlan } from '../context/PlanContext';
 
 /* ── 10 clearly different color swatches (brand #0d3a35 first) ── */
@@ -347,31 +348,27 @@ const Categories = () => {
                     onCta={handleNewCategoryClick}
                 />
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                     {categories.map((cat) => (
                         <div
                             key={cat.id}
-                            className="group relative rounded-2xl border border-border bg-card p-4 hover:shadow-md transition-shadow"
+                            className="group relative rounded-2xl border border-border bg-card p-4 hover:shadow-md hover:-translate-y-0.5 transition-all"
                         >
-                            <div className="flex items-center gap-3 mb-3">
-                                <CategoryIcon name={cat.name} color={cat.color || '#d97706'} />
-                                <div className="min-w-0">
+                            <div className="flex items-center gap-3">
+                                <CategoryIcon name={cat.name} color={cat.color || categoryColor(cat.name)} />
+                                <div className="min-w-0 flex-1">
                                     <p className="font-semibold text-foreground truncate">{cat.name}</p>
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground truncate">
                                         {txCounts[cat.id] ?? 0} transaction{(txCounts[cat.id] ?? 0) !== 1 ? 's' : ''}
+                                        {/* Built-in categories are shared by all users and can't be edited or deleted */}
+                                        {cat.user_id == null && ' · Default'}
                                     </p>
                                 </div>
-                                <div className="ml-auto flex-shrink-0 h-3 w-3 rounded-full" style={{ background: cat.color || '#f59e0b' }} />
                             </div>
 
-                            {cat.user_id == null ? (
-                                // Built-in categories are shared by all users and can't be edited or deleted
-                                <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                                    Default
-                                </span>
-                            ) : (
+                            {cat.user_id != null && (
                                 /* Actions — revealed on hover for mouse users, always visible on touch screens */
-                                <div className="flex gap-2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
+                                <div className="mt-3 flex gap-2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
                                     <button
                                         onClick={() => setFormModal({ open: true, category: cat })}
                                         className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-border py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"

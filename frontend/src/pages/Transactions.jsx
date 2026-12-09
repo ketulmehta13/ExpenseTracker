@@ -18,6 +18,8 @@ import { EmptyState } from '../components/ui/EmptyState';
 import TransactionModal from '../components/TransactionModal';
 import ConfirmModal from '../components/ConfirmModal';
 import UnusualSpendingBadge from '../components/UnusualSpendingBadge';
+import CategoryIcon from '../components/CategoryIcon';
+import { categoryColor } from '../lib/categoryColors';
 import { getInsights } from '../services/mlService';
 import { ML_ENABLED } from '../lib/features';
 import { PERIODS, inRange, periodRange, todayISODate } from '../lib/dates';
@@ -247,36 +249,38 @@ const Transactions = () => {
                         {filtered.length} of {transactions.length} transactions
                     </p>
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
                     <button
                         onClick={() => setTxModal({ open: true, transaction: null, type: 'EXPENSE' })}
-                        className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90 transition active:scale-95"
+                        className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 sm:py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90 transition active:scale-95 whitespace-nowrap"
                     >
                         <Plus size={14} /> Add Transaction
                     </button>
                     {ML_ENABLED && (
                         <button
                             onClick={openReceiptScanner}
-                            className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
+                            className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5 sm:py-2 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
                         >
                             <ScanLine size={13} /> Scan bill
                         </button>
                     )}
                     <button
                         onClick={handleExportCSV}
-                        className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                        className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 sm:py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                         title={!isPro ? 'Pro Feature: Export as CSV' : 'Export CSV'}
+                        aria-label="CSV"
                     >
                         {!isPro ? <Lock size={12} className="text-muted-foreground" /> : <Download size={13} />}
-                        CSV
+                        <span className="hidden sm:inline">CSV</span>
                     </button>
                     <button
                         onClick={handleExportPDF}
-                        className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                        className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 sm:py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                         title={!isPro ? 'Pro Feature: Export as PDF' : 'Export PDF'}
+                        aria-label="PDF"
                     >
                         {!isPro ? <Lock size={12} className="text-muted-foreground" /> : <FileText size={13} />}
-                        PDF
+                        <span className="hidden sm:inline">PDF</span>
                     </button>
                 </div>
             </div>
@@ -490,7 +494,11 @@ const Transactions = () => {
                                         </td>
                                         <td className="px-5 py-3.5">
                                             {t.category_name ? (
-                                                <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                                                <span
+                                                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+                                                    style={{ background: `${categoryColor(t.category_name)}14`, color: categoryColor(t.category_name) }}
+                                                >
+                                                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: categoryColor(t.category_name) }} />
                                                     {t.category_name}
                                                 </span>
                                             ) : (
@@ -530,28 +538,26 @@ const Transactions = () => {
                     {/* Mobile card list */}
                     <div className="md:hidden space-y-2">
                         {paginated.map((t) => (
+                            // Two lines: title and amount on top, date · category and the actions below,
+                            // so a long title gets the full width instead of being cut to a few letters
                             <div
                                 key={t.id}
-                                className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5"
+                                className="flex items-start gap-3 rounded-2xl border border-border bg-card px-3.5 py-3"
                             >
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <div className={`h-10 w-10 flex-shrink-0 flex items-center justify-center rounded-xl text-sm font-bold ${t.type === 'INCOME' ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'
-                                        }`}>
-                                        {(t.category_name || t.title || '?')[0].toUpperCase()}
-                                    </div>
-                                    <div className="min-w-0">
+                                <CategoryIcon name={t.category_name || ''} className="mt-0.5 h-10 w-10 rounded-xl" size={18} />
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-baseline justify-between gap-3">
                                         <p className="font-medium text-foreground text-sm truncate">{t.title}</p>
-                                        <p className="text-xs text-muted-foreground">
+                                        <span className={`text-sm font-bold flex-shrink-0 tabular-nums ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
+                                            {t.type === 'INCOME' ? '+' : '−'}{formatCurrency(t.amount)}
+                                        </span>
+                                    </div>
+                                    <div className="mt-0.5 flex items-center justify-between gap-2">
+                                        <p className="text-xs text-muted-foreground truncate">
                                             {formatDate(t.date, 'short')}
                                             {t.category_name && ` · ${t.category_name}`}
                                         </p>
-                                        {unusualIds.has(String(t.id)) && <div className="mt-1"><UnusualSpendingBadge /></div>}
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                                    <span className={`text-sm font-bold ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
-                                        {t.type === 'INCOME' ? '+' : '−'}{formatCurrency(t.amount)}
-                                    </span>
+                                        <div className="-mr-1.5 flex items-center flex-shrink-0">
                                     {t.receipt_path && (
                                         <button
                                             onClick={() => openReceipt(t.receipt_path)}
@@ -575,6 +581,9 @@ const Transactions = () => {
                                     >
                                         <Trash2 size={13} />
                                     </button>
+                                        </div>
+                                    </div>
+                                    {unusualIds.has(String(t.id)) && <div className="mt-1"><UnusualSpendingBadge /></div>}
                                 </div>
                             </div>
                         ))}

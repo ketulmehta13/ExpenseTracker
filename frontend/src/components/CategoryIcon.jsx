@@ -4,6 +4,7 @@ import {
     House, Landmark, Laptop, PawPrint, PiggyBank, Plane, Receipt, Repeat, ShieldCheck, ShoppingBag,
     ShoppingBasket, Smartphone, Sparkles, Tag, TrendingUp, UtensilsCrossed, Wallet, Wrench, Zap,
 } from 'lucide-react';
+import { categoryColor } from '../lib/categoryColors';
 
 /**
  * The icon for a category, picked from its name: users only type "Groceries" or "Gym" and get
@@ -46,7 +47,7 @@ const iconForCategory = (name = '') => {
     return RULES.find(([pattern]) => pattern.test(text))?.[1] ?? Tag;
 };
 
-const CategoryIcon = ({ name, color = '#64748b', className = 'h-10 w-10 rounded-xl', size = 20 }) => (
+const CategoryIcon = ({ name, color = categoryColor(name), className = 'h-10 w-10 rounded-xl', size = 20 }) => (
     <div
         className={`flex flex-shrink-0 items-center justify-center ${className}`}
         style={{ background: `${color}1f`, color }}

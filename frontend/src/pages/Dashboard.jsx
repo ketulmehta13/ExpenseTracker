@@ -14,15 +14,11 @@ import { PERIODS, inRange, parseDate, periodRange, todayISODate } from '../lib/d
 import { SkeletonDashboard } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import TransactionModal from '../components/TransactionModal';
+import CategoryIcon from '../components/CategoryIcon';
+import { distinctCategoryColors } from '../lib/categoryColors';
 import QuickAdd from '../components/QuickAdd';
 import SpendingInsights from '../components/SpendingInsights';
 import { ML_ENABLED } from '../lib/features';
-
-/* ── Color palette for category donut chart (Brand #0d3a35 Teal-Green) ── */
-const CAT_COLORS = [
-    '#0d3a35', '#16574f', '#247a70', '#3b9e92',
-    '#0284c7', '#f59e0b', '#dc2626', '#7c3aed',
-];
 
 /* ── Date range options ── */
 const DATE_RANGES = PERIODS.filter((p) =>
@@ -51,21 +47,23 @@ const describeTrend = (pct, higherIsBetter) => {
 const TREND_TONE = { good: 'text-income', bad: 'text-expense', neutral: 'text-muted-foreground' };
 
 /* ── Summary card component ── */
-const SummaryCard = ({ label, value, subtext, icon: Icon, accentClass, trend, tone = 'neutral', trendValue }) => (
-    <div className="relative rounded-2xl border border-border bg-card p-5 overflow-hidden group hover:shadow-md transition-shadow">
+// On phones the cards are compact (two side by side); the long trend text shortens to "−13.3%"
+const SummaryCard = ({ label, value, subtext, icon: Icon, accentClass, trend, tone = 'neutral', trendValue, className = '' }) => (
+    <div className={`relative rounded-2xl border border-border bg-card p-4 sm:p-5 overflow-hidden group hover:shadow-md transition-shadow ${className}`}>
         <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-current opacity-[0.04] -translate-y-6 translate-x-6 group-hover:opacity-[0.07] transition-opacity" />
-        <div className="flex items-start justify-between mb-3">
-            <p className="text-sm font-medium text-muted-foreground">{label}</p>
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${accentClass}`}>
-                <Icon size={18} />
+        <div className="flex items-start justify-between mb-2 sm:mb-3">
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground">{label}</p>
+            <div className={`flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl ${accentClass}`}>
+                <Icon className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
             </div>
         </div>
-        <p className="text-2xl font-bold text-foreground font-display">{value}</p>
-        {subtext && <p className="mt-1 text-xs text-muted-foreground">{subtext}</p>}
+        <p className="text-2xl max-sm:text-lg font-bold text-foreground font-display truncate">{value}</p>
+        {subtext && <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground truncate">{subtext}</p>}
         {trendValue && (
-            <div className={`mt-2 flex items-center gap-1 text-xs font-semibold ${TREND_TONE[tone]}`}>
+            <div className={`mt-1.5 sm:mt-2 flex items-center gap-1 text-[11px] sm:text-xs font-semibold ${TREND_TONE[tone]}`}>
                 {trend === 'up' ? <TrendingUp size={12} /> : trend === 'down' ? <TrendingDown size={12} /> : null}
-                {trendValue}
+                <span className="hidden sm:inline">{trendValue}</span>
+                <span className="sm:hidden">{trendValue.replace(' vs last month', '')}</span>
             </div>
         )}
     </div>
@@ -165,9 +163,12 @@ const Dashboard = () => {
                 const cat = t.category_name || 'Uncategorized';
                 map[cat] = (map[cat] || 0) + parseFloat(t.amount);
             });
-        return Object.entries(map)
+        const rows = Object.entries(map)
             .map(([name, value]) => ({ name, value }))
             .sort((a, b) => b.value - a.value);
+        const total = rows.reduce((s, r) => s + r.value, 0);
+        const colors = distinctCategoryColors(rows.map((r) => r.name));
+        return rows.map((r, i) => ({ ...r, color: colors[i], share: total ? (r.value / total) * 100 : 0 }));
     }, [filteredTransactions]);
 
     /* ── Recent activity (last 8) ── */
@@ -276,7 +277,7 @@ const Dashboard = () => {
             </div>
 
             {/* ── Summary cards ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <SummaryCard
                     label="Income"
                     value={formatCurrency(curIncome)}
@@ -299,6 +300,7 @@ const Dashboard = () => {
                     subtext={`${rangeLabel} · ${netBalance >= 0 ? 'positive balance' : 'spending exceeds income'}`}
                     icon={Wallet}
                     accentClass={netBalance >= 0 ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'}
+                    className="col-span-2 lg:col-span-1"
                     {...netTrend}
                 />
             </div>
@@ -378,10 +380,7 @@ const Dashboard = () => {
                                         className="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-muted/50 transition-colors"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${t.type === 'INCOME' ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'
-                                                }`}>
-                                                {(t.category_name || t.title || '?')[0].toUpperCase()}
-                                            </div>
+                                            <CategoryIcon name={t.category_name || ''} className="h-9 w-9 rounded-xl" size={17} />
                                             <div className="min-w-0">
                                                 <p className="text-sm font-medium text-foreground truncate">{t.title}</p>
                                                 <p className="text-xs text-muted-foreground">
@@ -419,8 +418,8 @@ const Dashboard = () => {
                                         paddingAngle={2}
                                         dataKey="value"
                                     >
-                                        {pieData.map((_, i) => (
-                                            <Cell key={i} fill={CAT_COLORS[i % CAT_COLORS.length]} />
+                                        {pieData.map((item) => (
+                                            <Cell key={item.name} fill={item.color} />
                                         ))}
                                     </Pie>
                                     <RTooltip
@@ -436,17 +435,22 @@ const Dashboard = () => {
                             </ResponsiveContainer>
                         </div>
                         {/* Legend */}
-                        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {pieData.map((item, i) => (
-                                <div key={item.name} className="flex items-center gap-2">
-                                    <span
-                                        className="h-3 w-3 rounded-full flex-shrink-0"
-                                        style={{ background: CAT_COLORS[i % CAT_COLORS.length] }}
-                                    />
-                                    <span className="text-sm text-muted-foreground truncate">{item.name}</span>
-                                    <span className="ml-auto text-sm font-semibold text-foreground flex-shrink-0">
-                                        {formatCurrency(item.value)}
-                                    </span>
+                        <div className="w-full flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                            {pieData.map((item) => (
+                                <div key={item.name} className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ background: item.color }} />
+                                        <span className="text-sm text-muted-foreground truncate">{item.name}</span>
+                                        <span className="ml-auto text-sm font-semibold text-foreground flex-shrink-0">
+                                            {formatCurrency(item.value)}
+                                        </span>
+                                    </div>
+                                    <div className="mt-1.5 ml-[18px] flex items-center gap-2">
+                                        <div className="h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
+                                            <div className="h-full rounded-full" style={{ width: `${item.share}%`, background: item.color }} />
+                                        </div>
+                                        <span className="w-9 text-right text-[11px] font-medium text-muted-foreground">{item.share.toFixed(0)}%</span>
+                                    </div>
                                 </div>
                             ))}
                         </div>

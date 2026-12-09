@@ -3,7 +3,10 @@ import { AlertTriangle, Repeat, Sparkles, TrendingUp } from 'lucide-react';
 import { getInsights, getInsightsSummary } from '../services/mlService';
 import { formatCurrency, formatCurrencyWhole, formatDate } from '../lib/formatters';
 import { todayISODate } from '../lib/dates';
-import { Skeleton } from './ui/Skeleton';
+import { useAuth } from '../context/AuthContext';
+
+// The last insights fetched in this tab, per user and day, so returning to the dashboard is instant
+const cache = new Map();
 
 /**
  * SpendingInsights: the month-end forecast, subscriptions & bills, and unusual payments,
@@ -147,31 +150,29 @@ const Summary = ({ summary }) => (
 );
 
 const SpendingInsights = ({ refreshKey }) => {
-    // undefined while the first request runs; null when the service is unavailable
-    const [insights, setInsights] = useState(undefined);
-    const [summary, setSummary] = useState(null);
+    const { user } = useAuth();
+    const cacheKey = `${user?.id}:${todayISODate()}`;
+    // null until the service answers: nothing is drawn while a sleeping server wakes up
+    const [insights, setInsights] = useState(() => cache.get(cacheKey)?.insights ?? null);
+    const [summary, setSummary] = useState(() => cache.get(cacheKey)?.summary ?? null);
 
     useEffect(() => {
         const controller = new AbortController();
         const today = todayISODate();
         getInsights(today, controller.signal).then((data) => {
-            // A failed refresh keeps the last good insights on screen
-            if (!controller.signal.aborted) setInsights((previous) => data ?? previous ?? null);
+            if (controller.signal.aborted || !data) return; // a failed refresh keeps the last good insights
+            setInsights(data);
+            cache.set(cacheKey, { ...cache.get(cacheKey), insights: data });
         });
         // The summary can take a few seconds when an LLM writes it, so it arrives separately
         getInsightsSummary(today, controller.signal).then((data) => {
-            if (!controller.signal.aborted) setSummary((previous) => data ?? previous);
+            if (controller.signal.aborted || !data) return;
+            setSummary(data);
+            cache.set(cacheKey, { ...cache.get(cacheKey), summary: data });
         });
         return () => controller.abort();
-    }, [refreshKey]);
+    }, [refreshKey, cacheKey]);
 
-    if (insights === undefined) {
-        return (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 rounded-2xl" />)}
-            </div>
-        );
-    }
     if (!insights) return null;
 
     const active = insights.recurring.filter((p) => p.active);
@@ -184,7 +185,7 @@ const SpendingInsights = ({ refreshKey }) => {
 
     const columns = { 1: '', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3' }[cards.length];
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 animate-in fade-in duration-300">
             {summary?.text && <Summary summary={summary} />}
             <div className={`grid grid-cols-1 gap-4 ${columns}`}>{cards}</div>
         </div>

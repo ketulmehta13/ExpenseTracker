@@ -305,9 +305,6 @@ const Dashboard = () => {
                 />
             </div>
 
-            {/* ── ML insights: month-end forecast, subscriptions & bills, unusual spending ── */}
-            {ML_ENABLED && <SpendingInsights refreshKey={allTransactions} />}
-
             {/* ── Charts row ── */}
             {allTransactions.length === 0 ? (
                 <EmptyState
@@ -346,8 +343,8 @@ const Dashboard = () => {
                                             <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 11 }}>{v}</span>
                                         )}
                                     />
-                                    <Bar dataKey="Income" fill="hsl(var(--income))" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                                    <Bar dataKey="Expense" fill="hsl(var(--expense))" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                                    <Bar dataKey="Income" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                                    <Bar dataKey="Expense" fill="#93bbf5" radius={[4, 4, 0, 0]} maxBarSize={28} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
@@ -457,6 +454,11 @@ const Dashboard = () => {
                     </div>
                 </div>
             )}
+
+            {/* ── ML insights: month-end forecast, subscriptions & bills, unusual spending.
+                 Below the charts, and drawn only once the service answers, so a sleeping server
+                 never holds up or shifts the page ── */}
+            {ML_ENABLED && <SpendingInsights refreshKey={allTransactions} />}
 
             {/* Add/Edit modal driven from dashboard buttons */}
             <TransactionModal

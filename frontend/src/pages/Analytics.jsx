@@ -191,8 +191,8 @@ const Analytics = () => {
                                 <YAxis fontSize={11} tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v} />
                                 <RTooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted)/0.4)' }} />
                                 <Legend formatter={(v) => <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 11 }}>{v}</span>} />
-                                <Bar dataKey="Income" fill="hsl(var(--income))" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                                <Bar dataKey="Expense" fill="hsl(var(--expense))" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                                <Bar dataKey="Income" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                                <Bar dataKey="Expense" fill="#93bbf5" radius={[4, 4, 0, 0]} maxBarSize={18} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>

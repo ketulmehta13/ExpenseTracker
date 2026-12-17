@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePlan } from '../context/PlanContext';
@@ -27,6 +27,7 @@ import logoIcon from '../assets/logo-icon.webp';
 import { cn } from '../lib/utils';
 import { toast } from 'sonner';
 import TransactionModal from '../components/TransactionModal';
+import { SkeletonDashboard } from '../components/ui/Skeleton';
 import PlanBadge from '../components/PlanBadge';
 import { useAutoLogout } from '../hooks/useAutoLogout';
 // CHATBOT (disabled): import ChatbotPanel from '../components/ChatbotPanel';
@@ -421,7 +422,9 @@ const MainLayout = () => {
 
                 {/* Page Content Viewport */}
                 <div className="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 lg:p-8 pb-24 lg:pb-8">
-                    <Outlet />
+                    <Suspense fallback={<SkeletonDashboard />}>
+                        <Outlet />
+                    </Suspense>
                 </div>
 
                 {/* ───── MOBILE BOTTOM TAB BAR ───── */}

@@ -27,6 +27,8 @@ export default defineConfig({
     use: {
         baseURL: `http://localhost:${PORT}`,
         trace: 'retain-on-failure',
+        // Count-up numbers and list entrances skip their animation, so tests read final values
+        contextOptions: { reducedMotion: 'reduce' },
         locale: 'en-IN',
         timezoneId: 'Asia/Kolkata',
     },

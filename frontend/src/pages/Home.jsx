@@ -1,12 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-    ArrowRight, CalendarDays, CornerDownLeft, FileDown, Laptop, Lock, PieChart, ScanLine, Sparkles, Tags, Zap,
+    ArrowRight, CalendarDays, Check, ChevronDown, CornerDownLeft, Download, EyeOff, Lock, PieChart, PiggyBank,
+    ShieldCheck, UserPlus, Zap,
 } from 'lucide-react';
 import logoIcon from '../assets/logo-icon.webp';
 import { useAuth } from '../context/AuthContext';
 import CategoryIcon from '../components/CategoryIcon';
+import dashboardPreview from '../assets/dashboard-preview.jpg';
+import { BILLING_ENABLED } from '../lib/features';
+import { useTheme } from '../lib/theme';
+import BlurText from '../components/reactbits/BlurText';
+import ShinyText from '../components/reactbits/ShinyText';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
+import CountUp from '../components/reactbits/CountUp';
+
+// WebGL background: its own chunk, fetched only on the landing page, after the first paint,
+// and never with "reduce motion" on. The app itself never loads it.
+const Aurora = lazy(() => import('../components/reactbits/Aurora'));
 
 /* Sentences the hero demo types, and what Quick Add makes of each */
 const EXAMPLES = [
@@ -99,21 +111,6 @@ const ReportsVisual = () => (
     </div>
 );
 
-const ScanVisual = () => (
-    <div className="relative mx-auto mt-6 w-40 rounded-md border border-border bg-background px-4 py-3 shadow-sm">
-        <p className="text-center text-[10px] font-semibold tracking-wide text-muted-foreground">FRESH MART</p>
-        {[70, 55, 80, 45].map((w, i) => (
-            <div key={i} className="mt-2 flex justify-between gap-3">
-                <span className="h-1.5 rounded-full bg-border" style={{ width: `${w}%` }} />
-                <span className="h-1.5 w-6 rounded-full bg-border" />
-            </div>
-        ))}
-        <div className="mt-3 flex justify-between rounded bg-primary-light px-1.5 py-1 text-[11px] font-bold text-primary">
-            <span>TOTAL</span><span>₹1,240</span>
-        </div>
-    </div>
-);
-
 const InsightsVisual = () => (
     <div className="mt-6 space-y-3">
         <div className="rounded-xl border border-border bg-background p-3.5">
@@ -145,28 +142,91 @@ const CategoriesVisual = () => (
     </div>
 );
 
-const ExportVisual = () => (
-    <div className="mt-6 flex gap-3">
-        {[['CSV', 'text-income', 'December.csv'], ['PDF', 'text-expense', 'December.pdf']].map(([type, color, file]) => (
-            <div key={type} className="flex flex-1 items-center gap-2.5 rounded-xl border border-border bg-background p-3">
-                <span className={`font-display text-sm font-bold ${color}`}>{type}</span>
-                <span className="min-w-0 truncate text-xs text-muted-foreground">{file}</span>
-            </div>
-        ))}
+const FEATURES = [
+    {
+        icon: Zap,
+        title: 'Type it the way you say it',
+        desc: '“Swiggy 450 yesterday” becomes an expense with the amount, date and category filled in. Or snap the bill.',
+        Visual: CategoriesVisual,
+    },
+    {
+        icon: PiggyBank,
+        title: 'Budgets that warn you early',
+        desc: 'Monthly limits per category turn amber at 70% and red when you cross them. Bills due this week show up first.',
+        Visual: InsightsVisual,
+    },
+    {
+        icon: PieChart,
+        title: 'Reports that answer questions',
+        desc: 'Where the money went, how this month compares with the last, and your biggest expenses, without a spreadsheet.',
+        Visual: ReportsVisual,
+    },
+];
+
+const STEPS = [
+    { icon: UserPlus, title: 'Create your account', desc: 'Email or Google. It takes under a minute, and there is no card to enter.' },
+    { icon: Zap, title: 'Add what you spend', desc: 'Type one line, scan a bill, or set rent and subscriptions to repeat on their own.' },
+    { icon: PieChart, title: 'See where it goes', desc: 'Your dashboard explains the month in plain words, with budgets and goals alongside.' },
+];
+
+const STATS = [
+    { to: 0, prefix: '₹', label: 'to use, with every feature included' },
+    { to: 3, label: 'steps from sign-up to your first report' },
+    { to: 8, label: 'ready-made categories, plus your own' },
+    { to: 2, label: 'export formats for any list: CSV and PDF' },
+];
+
+const PRIVACY = [
+    [Lock, 'Only you can see your entries', 'Every table is locked to your account by row-level security in the database.'],
+    [EyeOff, 'No ads, no selling data', 'Your spending is never shared or used for advertising.'],
+    [Download, 'Leave any time, with everything', 'Export to CSV or PDF, or delete your account and all of its data from Settings.'],
+];
+
+const FREE_FEATURES = ['Unlimited transactions and categories', 'Budgets, recurring bills, goals and accounts', 'Reports, CSV and PDF export', 'Dark theme, on phone and laptop'];
+
+const FAQ = [
+    ['Is it really free?', BILLING_ENABLED
+        ? 'Yes. The free plan covers everyday tracking. Pro adds unlimited history and exports, with a 7-day trial.'
+        : 'Yes. Every feature is free to use, with no trial and no card.'],
+    ['Do I have to connect my bank?', 'No. You add entries yourself, by typing a line, scanning a bill or setting up recurring ones. Nothing reads your bank account.'],
+    ['Does it work on my phone?', 'Yes. It runs in the browser on phone and laptop, and you can add it to your home screen like an app.'],
+    ['Can I get my data out?', 'Any filtered list exports to CSV or PDF in one click, and you can delete your account and its data from Settings.'],
+    ['Which currency does it use?', 'Indian rupees by default, with lakh and crore grouping. You can pick another currency in Settings.'],
+];
+
+const SectionTitle = ({ eyebrow, title, subtitle }) => (
+    <div className="mx-auto max-w-2xl text-center">
+        {eyebrow && <p className="text-sm font-semibold text-primary">{eyebrow}</p>}
+        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-[2.4rem] sm:leading-tight">{title}</h2>
+        {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}
     </div>
 );
 
-const FEATURES = [
-    { icon: PieChart, title: 'Reports that answer questions', desc: 'Weekly trends, where the money went, and your biggest expenses, without building a spreadsheet.', Visual: ReportsVisual, span: 'lg:col-span-4' },
-    { icon: ScanLine, title: 'Snap a bill', desc: 'Take a photo; the total, date and shop are filled in for you.', Visual: ScanVisual, span: 'lg:col-span-2' },
-    { icon: Sparkles, title: 'Heads-up, not hindsight', desc: 'A month-end forecast, and a note when a category jumps.', Visual: InsightsVisual, span: 'lg:col-span-2' },
-    { icon: Tags, title: 'Sorted automatically', desc: 'Every entry gets a category, colour and icon. Add your own any time.', Visual: CategoriesVisual, span: 'lg:col-span-2' },
-    { icon: FileDown, title: 'Take your data anywhere', desc: 'Export any filtered list to CSV or PDF in one click.', Visual: ExportVisual, span: 'lg:col-span-2' },
-];
+/** The animated hero background, started once the browser is idle. */
+const HeroBackground = ({ dark }) => {
+    const reduce = useReducedMotion();
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+        if (reduce) return undefined;
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+        const cancel = window.cancelIdleCallback || clearTimeout;
+        const id = idle(() => setReady(true));
+        return () => cancel(id);
+    }, [reduce]);
+    if (!ready) return null;
+    return (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true">
+            <Suspense fallback={null}>
+                <Aurora colorStops={['#1a73e8', '#8ab4f8', '#1a73e8']} amplitude={0.8} blend={0.6} speed={0.6} mouseInteraction={false} lightMode={!dark} />
+            </Suspense>
+        </div>
+    );
+};
 
 const Home = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
+    const dark = useTheme() === 'dark';
     const start = () => navigate(user ? '/dashboard' : '/register');
 
     return (
@@ -175,15 +235,18 @@ const Home = () => {
             <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
                     <div className="flex items-center gap-2.5">
-                        <img src={logoIcon} alt="" className="h-8 w-8 rounded-lg object-contain" />
+                        <img src={logoIcon} alt="" width="32" height="32" className="h-8 w-8 rounded-lg object-contain" />
                         <span className="whitespace-nowrap font-display text-lg font-bold tracking-tight">Expense Tracker</span>
                     </div>
-                    <nav className="flex items-center gap-1 sm:gap-2">
-                        <a href="#features" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground sm:block">Features</a>
+                    <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
+                        <a href="#features" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">Features</a>
+                        <a href="#how" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">How it works</a>
+                        <a href="#pricing" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">Pricing</a>
+                        <a href="#faq" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">FAQ</a>
                         {user ? (
                             <button
                                 onClick={() => navigate('/dashboard')}
-                                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                                className="flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                             >
                                 Dashboard <ArrowRight size={14} />
                             </button>
@@ -191,13 +254,13 @@ const Home = () => {
                             <>
                                 <button
                                     onClick={() => navigate('/login')}
-                                    className="whitespace-nowrap rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-foreground hover:bg-muted sm:border-transparent"
+                                    className="min-h-11 whitespace-nowrap rounded-lg border border-border px-3.5 text-sm font-semibold text-foreground hover:bg-muted sm:border-transparent"
                                 >
                                     Sign In
                                 </button>
                                 <button
                                     onClick={() => navigate('/register')}
-                                    className="hidden whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:block"
+                                    className="hidden min-h-11 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:block"
                                 >
                                     Get started
                                 </button>
@@ -207,118 +270,221 @@ const Home = () => {
                 </div>
             </header>
 
-            {/* Hero: the product explains itself */}
-            <section className="relative overflow-hidden">
-                <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-14 text-center sm:px-8 sm:pt-20">
-                    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <main>
+                {/* Hero */}
+                <section className="relative overflow-hidden">
+                    <HeroBackground dark={dark} />
+                    <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-14 text-center sm:px-8 sm:pt-20">
                         <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card px-3.5 py-1.5 text-xs font-medium text-primary">
                             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                             Free, with no credit card
                         </span>
-                        <h1 className="mx-auto mt-6 max-w-3xl font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl">
-                            Your money, in <span className="text-primary">plain English.</span>
-                        </h1>
+                        <h1 className="sr-only">Your money, in plain English.</h1>
+                        <div aria-hidden="true">
+                            <BlurText
+                                text="Your money, in plain English."
+                                animateBy="words"
+                                delay={70}
+                                stepDuration={0.25}
+                                className="mx-auto mt-6 max-w-3xl justify-center font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl"
+                            />
+                        </div>
                         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                            Type what you spent the way you'd say it. Expense Tracker fills in the amount, date and category,
-                            then shows you where every rupee went.
+                            Type what you spent the way you&apos;d say it. Expense Tracker fills in the amount, date and category,
+                            keeps an eye on your budgets, and shows you where every rupee went.
                         </p>
                         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                             <button
                                 onClick={start}
-                                className="group flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                                className="group flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                             >
-                                Get Started Free
+                                <ShinyText text="Get Started Free" color="#ffffff" shineColor="#bcd4fb" speed={3} />
                                 <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
                             </button>
                             {!user && (
                                 <button
                                     onClick={() => navigate('/login')}
-                                    className="rounded-lg border border-border bg-card px-6 py-3 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted"
+                                    className="min-h-12 rounded-lg border border-border bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted"
                                 >
                                     I have an account
                                 </button>
                             )}
                         </div>
-                    </motion.div>
 
-                    <motion.div className="mt-12" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5 }}>
-                        <QuickAddDemo />
-                        <p className="mt-3 text-xs text-muted-foreground">This is Quick Add: one line in, one tidy entry out.</p>
-                    </motion.div>
-                </div>
-            </section>
-
-            {/* Reassurance */}
-            <section className="mx-auto max-w-4xl px-5 sm:px-8">
-                <div className="grid gap-4 border-y border-border py-6 sm:grid-cols-3">
-                    {[
-                        [Lock, 'Private to you', 'Only your account can see your entries.'],
-                        [Laptop, 'Phone and laptop', 'Add on the go, review on a big screen.'],
-                        [Zap, 'Seconds per entry', 'No forms to fill for everyday spending.'],
-                    ].map(([Icon, title, desc]) => (
-                        <div key={title} className="flex items-start gap-3">
-                            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary-light text-primary">
-                                <Icon size={17} />
-                            </span>
-                            <div>
-                                <p className="text-sm font-semibold">{title}</p>
-                                <p className="text-[13px] text-muted-foreground">{desc}</p>
+                        {/* The real dashboard, in a browser frame */}
+                        <div className="mx-auto mt-14 max-w-5xl rounded-2xl border border-border bg-card p-1.5 shadow-[0_30px_80px_-30px_rgba(26,115,232,0.35)] sm:p-2">
+                            <div className="flex items-center gap-1.5 px-2.5 pb-2 pt-1" aria-hidden="true">
+                                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                                <span className="ml-3 hidden h-5 flex-1 max-w-xs rounded-md bg-muted sm:block" />
                             </div>
+                            <img
+                                src={dashboardPreview}
+                                width="1280"
+                                height="800"
+                                alt="The Expense Tracker dashboard: income, expenses and net balance for the month, with a plain-language summary of spending"
+                                className="block h-auto w-full rounded-xl border border-border"
+                                fetchPriority="high"
+                            />
                         </div>
-                    ))}
-                </div>
-            </section>
+                    </div>
+                </section>
 
-            {/* Features as a bento grid, each with a small picture of the real thing */}
-            <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
-                <div className="mx-auto max-w-2xl text-center">
-                    <h2 className="font-display text-3xl font-bold tracking-tight sm:text-[2.4rem] sm:leading-tight">
-                        Less typing. More knowing.
-                    </h2>
-                    <p className="mt-3 text-muted-foreground">Everything you need to understand your spending, and nothing you don't.</p>
-                </div>
-                <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-                    {FEATURES.map(({ icon: Icon, title, desc, Visual, span }, i) => (
-                        <motion.article
-                            key={title}
-                            initial={{ opacity: 0, y: 14 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: '-60px' }}
-                            transition={{ delay: (i % 3) * 0.06, duration: 0.4 }}
-                            className={`flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40 ${span} ${i === 0 ? 'sm:col-span-2' : ''}`}
-                        >
-                            <div className="flex items-center gap-2.5">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-light text-primary">
-                                    <Icon size={16} />
+                {/* Numbers */}
+                <section aria-label="At a glance" className="mx-auto max-w-5xl px-5 sm:px-8">
+                    <dl className="grid grid-cols-2 gap-6 border-y border-border py-8 sm:grid-cols-4">
+                        {STATS.map((s) => (
+                            <div key={s.label} className="text-center">
+                                <dt className="sr-only">{s.label}</dt>
+                                <dd>
+                                    <span className="block font-display text-4xl font-bold text-primary">
+                                        <CountUp to={s.to} prefix={s.prefix || ''} duration={1.2} />
+                                    </span>
+                                    <span className="mt-1 block text-sm text-muted-foreground">{s.label}</span>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+
+                {/* Three key features */}
+                <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
+                    <SectionTitle eyebrow="Features" title="Less typing. More knowing." subtitle="Everything you need to understand your spending, and nothing you don't." />
+                    <div className="mt-12 grid gap-4 lg:grid-cols-3">
+                        {FEATURES.map(({ icon: Icon, title, desc, Visual }) => (
+                            <SpotlightCard
+                                key={title}
+                                theme={dark ? 'dark' : 'light'}
+                                spotlightColor="rgba(26, 115, 232, 0.18)"
+                                className="flex flex-col rounded-2xl p-6"
+                            >
+                                <div className="flex items-center gap-2.5">
+                                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                        <Icon size={17} />
+                                    </span>
+                                    <h3 className="font-display text-lg font-bold leading-tight">{title}</h3>
+                                </div>
+                                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+                                <div className="mt-auto">
+                                    <Visual />
+                                </div>
+                            </SpotlightCard>
+                        ))}
+                    </div>
+                </section>
+
+                {/* How it works */}
+                <section id="how" className="scroll-mt-20 border-y border-border bg-card/50">
+                    <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+                        <SectionTitle eyebrow="How it works" title="Three steps, then it runs itself" />
+                        <ol className="mt-12 grid gap-6 md:grid-cols-3">
+                            {STEPS.map(({ icon: Icon, title, desc }, i) => (
+                                <li key={title} className="rounded-2xl border border-border bg-card p-6">
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+                                        <Icon size={18} className="text-primary" aria-hidden="true" />
+                                    </div>
+                                    <h3 className="mt-4 font-display text-lg font-bold">{title}</h3>
+                                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+                                </li>
+                            ))}
+                        </ol>
+                        <div className="mt-10">
+                            <QuickAddDemo />
+                            <p className="mt-3 text-center text-xs text-muted-foreground">Step two in action: one line in, one tidy entry out.</p>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Privacy */}
+                <section id="privacy" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
+                    <SectionTitle eyebrow="Privacy" title="Your money is nobody else's business" />
+                    <div className="mt-12 grid gap-4 md:grid-cols-3">
+                        {PRIVACY.map(([Icon, title, desc]) => (
+                            <div key={title} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
+                                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    <Icon size={18} />
                                 </span>
-                                <h3 className="font-display text-lg font-bold leading-tight">{title}</h3>
+                                <div>
+                                    <h3 className="font-semibold">{title}</h3>
+                                    <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+                                </div>
                             </div>
-                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{desc}</p>
-                            <div className="mt-auto">
-                                <Visual />
-                            </div>
-                        </motion.article>
-                    ))}
-                </div>
-            </section>
+                        ))}
+                    </div>
+                </section>
 
-            {/* Closing call to action */}
-            <section className="px-5 pb-20 sm:px-8">
-                <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-primary px-7 py-12 text-center text-primary-foreground sm:px-12 sm:py-16">
-                    <h2 className="relative font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                        Your next expense is one sentence away.
-                    </h2>
-                    <p className="relative mx-auto mt-3 max-w-md text-primary-foreground/85">
-                        Set up in under a minute, and see your first report today.
-                    </p>
-                    <button
-                        onClick={start}
-                        className="relative mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-[15px] font-semibold text-primary transition-colors hover:bg-primary-light"
-                    >
-                        {user ? 'Open your dashboard' : 'Create your account'} <ArrowRight size={16} />
-                    </button>
-                </div>
-            </section>
+                {/* Pricing */}
+                <section id="pricing" className="scroll-mt-20 border-y border-border bg-card/50">
+                    <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+                        <SectionTitle eyebrow="Pricing" title={BILLING_ENABLED ? 'Start free, upgrade if you want more' : 'Free. All of it.'} />
+                        <div className={`mx-auto mt-12 grid gap-4 ${BILLING_ENABLED ? 'max-w-3xl md:grid-cols-2' : 'max-w-md'}`}>
+                            <div className="rounded-2xl border-2 border-primary bg-card p-6">
+                                <p className="font-semibold">{BILLING_ENABLED ? 'Free' : 'Everything included'}</p>
+                                <p className="mt-2 font-display text-4xl font-bold">₹0<span className="text-base font-medium text-muted-foreground"> / forever</span></p>
+                                <ul className="mt-5 space-y-2.5 text-sm">
+                                    {(BILLING_ENABLED ? ['3 months of history', 'Up to 5 custom categories', 'Budgets, recurring bills and goals'] : FREE_FEATURES).map((f) => (
+                                        <li key={f} className="flex items-start gap-2"><Check size={16} className="mt-0.5 flex-shrink-0 text-primary" /> {f}</li>
+                                    ))}
+                                </ul>
+                                <button onClick={start} className="mt-6 min-h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
+                                    {user ? 'Open your dashboard' : 'Create a free account'}
+                                </button>
+                            </div>
+                            {BILLING_ENABLED && (
+                                <div className="rounded-2xl border border-border bg-card p-6">
+                                    <p className="font-semibold">Pro</p>
+                                    <p className="mt-2 font-display text-4xl font-bold">₹299<span className="text-base font-medium text-muted-foreground"> / month</span></p>
+                                    <ul className="mt-5 space-y-2.5 text-sm">
+                                        {['Unlimited history', 'Unlimited categories', 'CSV and PDF export', '7-day free trial'].map((f) => (
+                                            <li key={f} className="flex items-start gap-2"><Check size={16} className="mt-0.5 flex-shrink-0 text-primary" /> {f}</li>
+                                        ))}
+                                    </ul>
+                                    <button onClick={start} className="mt-6 min-h-11 w-full rounded-lg border border-border text-sm font-semibold hover:bg-muted">
+                                        Start the free trial
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+                {/* FAQ */}
+                <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-20 sm:px-8">
+                    <SectionTitle eyebrow="FAQ" title="Questions, answered" />
+                    <div className="mt-10 divide-y divide-border rounded-2xl border border-border bg-card">
+                        {FAQ.map(([q, a]) => (
+                            <details key={q} className="group px-5">
+                                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                                    {q}
+                                    <ChevronDown size={18} className="flex-shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                                </summary>
+                                <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{a}</p>
+                            </details>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Closing call to action */}
+                <section className="px-5 pb-20 sm:px-8">
+                    <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-primary px-7 py-12 text-center text-primary-foreground sm:px-12 sm:py-16">
+                        <ShieldCheck size={28} className="mx-auto opacity-80" aria-hidden="true" />
+                        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                            Your next expense is one sentence away.
+                        </h2>
+                        <p className="mx-auto mt-3 max-w-md text-primary-foreground/85">
+                            Set up in under a minute, and see your first report today.
+                        </p>
+                        <button
+                            onClick={start}
+                            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg bg-white px-6 text-[15px] font-semibold text-[#1a73e8] transition-colors hover:bg-[#e8f0fe]"
+                        >
+                            {user ? 'Open your dashboard' : 'Create your account'} <ArrowRight size={16} />
+                        </button>
+                    </div>
+                </section>
+            </main>
         </div>
     );
 };

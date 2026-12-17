@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
     TrendingUp, TrendingDown, Wallet, Calendar, RefreshCw, ArrowRight
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
     Tooltip as RTooltip, PieChart, Pie, Cell, Legend
@@ -22,6 +22,9 @@ import { ML_ENABLED } from '../lib/features';
 import MonthGlance from '../components/dashboard/MonthGlance';
 import PlanningCards from '../components/dashboard/PlanningCards';
 import { LoadError } from '../components/planning/PageStates';
+import CountAmount from '../components/dashboard/CountAmount';
+import AnimatedList from '../components/reactbits/AnimatedList';
+import { useTheme } from '../lib/theme';
 
 /* ── Date range options ── */
 const DATE_RANGES = PERIODS.filter((p) =>
@@ -95,6 +98,8 @@ const CustomTooltip = ({ active, payload, label }) => {
 const Dashboard = () => {
     const { user } = useAuth();
     const userId = user?.id;
+    const navigate = useNavigate();
+    const theme = useTheme();
     const [allTransactions, setAllTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadFailed, setLoadFailed] = useState(false);
@@ -289,7 +294,7 @@ const Dashboard = () => {
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <SummaryCard
                     label="Income"
-                    value={formatCurrency(curIncome)}
+                    value={<CountAmount value={curIncome} />}
                     subtext={`${rangeLabel} · ${countEntries('INCOME')}`}
                     icon={TrendingUp}
                     accentClass="bg-income/15 text-income"
@@ -297,7 +302,7 @@ const Dashboard = () => {
                 />
                 <SummaryCard
                     label="Expenses"
-                    value={formatCurrency(curExpense)}
+                    value={<CountAmount value={curExpense} />}
                     subtext={`${rangeLabel} · ${countEntries('EXPENSE')}`}
                     icon={TrendingDown}
                     accentClass="bg-expense/15 text-expense"
@@ -305,7 +310,7 @@ const Dashboard = () => {
                 />
                 <SummaryCard
                     label="Net balance"
-                    value={`${netBalance < 0 ? '−' : ''}${formatCurrency(Math.abs(netBalance))}`}
+                    value={<CountAmount value={netBalance} negative={netBalance < 0} />}
                     subtext={`${rangeLabel} · ${netBalance >= 0 ? 'positive balance' : 'spending exceeds income'}`}
                     icon={Wallet}
                     accentClass={netBalance >= 0 ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'}
@@ -383,13 +388,25 @@ const Dashboard = () => {
                                 description="Your recent transactions will appear here."
                             />
                         ) : (
-                            <div className="divide-y divide-border/60">
-                                {recentActivity.map((t) => (
-                                    <div
-                                        key={t.id}
-                                        className="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-muted/50 transition-colors"
-                                    >
-                                        <div className="flex items-center gap-3 min-w-0">
+                            <AnimatedList
+                                items={recentActivity}
+                                theme={theme}
+                                frame={false}
+                                width="100%"
+                                maxHeight="none"
+                                gap={4}
+                                radius={10}
+                                animation="slide"
+                                animateOnce
+                                selectOnHover={false}
+                                showGradients={false}
+                                displayScrollbar={false}
+                                className="-mx-1.5"
+                                itemClassName="!py-2"
+                                onItemSelect={(t) => navigate(`/dashboard/transactions?q=${encodeURIComponent(t.title)}`)}
+                                renderItem={(t) => (
+                                    <>
+                                        <div className="flex min-w-0 flex-1 items-center gap-3">
                                             <CategoryIcon name={t.category_name || ''} className="h-9 w-9 rounded-xl" size={17} />
                                             <div className="min-w-0">
                                                 <p className="text-sm font-medium text-foreground truncate">{t.title}</p>
@@ -402,9 +419,9 @@ const Dashboard = () => {
                                         <span className={`text-sm font-bold flex-shrink-0 ml-3 ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                                             {t.type === 'INCOME' ? '+' : '−'}{formatCurrency(t.amount)}
                                         </span>
-                                    </div>
-                                ))}
-                            </div>
+                                    </>
+                                )}
+                            />
                         )}
                     </div>
                 </div>

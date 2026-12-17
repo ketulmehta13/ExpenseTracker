@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePlan } from '../context/PlanContext';
@@ -14,7 +14,14 @@ import {
     ChevronDown,
     User,
     Crown,
-    Sparkles,
+    PiggyBank,
+    CalendarClock,
+    Target,
+    Wallet,
+    Search,
+    Moon,
+    Sun,
+    ScanLine,
 } from 'lucide-react';
 import logoIcon from '../assets/logo-icon.webp';
 import { cn } from '../lib/utils';
@@ -26,19 +33,45 @@ import { useAutoLogout } from '../hooks/useAutoLogout';
 import ReceiptScanModal from '../components/ReceiptScanModal';
 import { ML_ENABLED } from '../lib/features';
 import { wakeMlService } from '../services/mlService';
+import { runDueRules } from '../services/planning';
+import { toggleTheme, useTheme } from '../lib/theme';
+import { openReceiptScanner } from '../lib/receipts';
+import CommandPalette from '../components/CommandPalette';
+import Onboarding from '../components/Onboarding';
 
-const navItems = [
-    { path: '/dashboard', name: 'Dashboard', icon: LayoutDashboard, end: true },
-    { path: '/dashboard/transactions', name: 'Transactions', icon: ReceiptText },
-    { path: '/dashboard/analytics', name: 'Reports', icon: BarChart3 },
-    { path: '/dashboard/categories', name: 'Categories', icon: Tag },
-    { path: '/dashboard/settings', name: 'Settings', icon: Settings },
+const navGroups = [
+    {
+        label: null,
+        items: [
+            { path: '/dashboard', name: 'Dashboard', icon: LayoutDashboard, end: true },
+            { path: '/dashboard/transactions', name: 'Transactions', icon: ReceiptText },
+            { path: '/dashboard/analytics', name: 'Reports', icon: BarChart3 },
+        ],
+    },
+    {
+        label: 'Plan',
+        items: [
+            { path: '/dashboard/budgets', name: 'Budgets', icon: PiggyBank },
+            { path: '/dashboard/recurring', name: 'Recurring', icon: CalendarClock },
+            { path: '/dashboard/goals', name: 'Goals', icon: Target },
+            { path: '/dashboard/accounts', name: 'Accounts', icon: Wallet },
+        ],
+    },
+    {
+        label: 'Manage',
+        items: [
+            { path: '/dashboard/categories', name: 'Categories', icon: Tag },
+            { path: '/dashboard/settings', name: 'Settings', icon: Settings },
+        ],
+    },
 ];
 
+// Phone tab bar: two tabs, the raised "+" in the middle, two tabs
 const bottomTabs = [
-    { path: '/dashboard', name: 'Dashboard', icon: LayoutDashboard, end: true },
+    { path: '/dashboard', name: 'Home', icon: LayoutDashboard, end: true },
     { path: '/dashboard/transactions', name: 'Transactions', icon: ReceiptText },
-    { path: '/dashboard/analytics', name: 'Reports', icon: BarChart3 },
+    null,
+    { path: '/dashboard/budgets', name: 'Budgets', icon: PiggyBank },
     { path: '/dashboard/settings', name: 'Settings', icon: Settings },
 ];
 
@@ -59,6 +92,10 @@ const MainLayout = () => {
     }, []);
     // Wake the free-plan ML server now, so the assistant and the bill scanner answer quickly later
     useEffect(() => { if (ML_ENABLED) wakeMlService(); }, []);
+    // Add any recurring transactions that came due since the last visit (idempotent on the server;
+    // silently skipped until the planning migration has run)
+    useEffect(() => { runDueRules().catch(() => {}); }, []);
+    const theme = useTheme();
     const dropdownRef = useRef(null);
     const triggerRef = useRef(null);
 
@@ -117,11 +154,11 @@ const MainLayout = () => {
         navigate('/login');
     };
 
-    const openAddModal = (type = 'EXPENSE') => {
+    const openAddModal = useCallback((type = 'EXPENSE') => {
         setTxModal({ open: true, type, transaction: null });
         setSidebarOpen(false);
         setUserMenuOpen(false);
-    };
+    }, []);
 
     const displayName =
         user?.user_metadata?.first_name ||
@@ -172,32 +209,39 @@ const MainLayout = () => {
                 </div>
 
                 {/* Navigation Links */}
-                <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-                    {navItems.map((item) => (
-                        <NavLink
-                            key={item.path}
-                            to={item.path}
-                            end={item.end}
-                            onClick={() => setSidebarOpen(false)}
-                            className={({ isActive }) =>
-                                cn(
-                                    'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group',
-                                    isActive
-                                        ? 'bg-primary/10 text-primary font-semibold border-l-4 border-primary pl-[10px]'
-                                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-                                )
-                            }
-                        >
-                            {({ isActive }) => (
-                                <>
-                                    <item.icon
-                                        size={18}
-                                        className={cn(isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')}
-                                    />
-                                    <span>{item.name}</span>
-                                </>
+                <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+                    {navGroups.map((group) => (
+                        <div key={group.label || 'main'} className="space-y-1">
+                            {group.label && (
+                                <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</p>
                             )}
-                        </NavLink>
+                            {group.items.map((item) => (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    end={item.end}
+                                    onClick={() => setSidebarOpen(false)}
+                                    className={({ isActive }) =>
+                                        cn(
+                                            'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group',
+                                            isActive
+                                                ? 'bg-primary/10 text-primary font-semibold border-l-4 border-primary pl-[10px]'
+                                                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
+                                        )
+                                    }
+                                >
+                                    {({ isActive }) => (
+                                        <>
+                                            <item.icon
+                                                size={18}
+                                                className={cn(isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')}
+                                            />
+                                            <span>{item.name}</span>
+                                        </>
+                                    )}
+                                </NavLink>
+                            ))}
+                        </div>
                     ))}
 
                     {/* Pro Upgrade Sidebar CTA (for free users; redundant on the upgrade page itself) */}
@@ -241,10 +285,48 @@ const MainLayout = () => {
                     {/* Mobile Brand */}
                     <Link to="/dashboard" className="lg:hidden flex items-center gap-2">
                         <img src={logoIcon} alt="Expense Tracker" className="h-7 w-7 rounded-lg object-contain shadow-sm" />
-                        <span className="font-display text-base font-bold text-foreground">Expense Tracker</span>
+                        <span className="font-display text-base font-bold text-foreground max-[400px]:hidden">Expense Tracker</span>
                     </Link>
 
                     <div className="flex-1" />
+
+                    {/* Search / command palette (Ctrl+K) */}
+                    <button
+                        type="button"
+                        onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
+                        aria-label="Search and commands"
+                        className="flex h-10 items-center gap-2 rounded-xl border border-border px-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors lg:w-56"
+                    >
+                        <Search size={16} />
+                        <span className="hidden lg:inline">Search or jump to…</span>
+                        <kbd className="ml-auto hidden rounded border border-border px-1.5 text-[10px] font-semibold lg:inline">Ctrl K</kbd>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                        title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+                        className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    >
+                        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                    </button>
+                    {/* Desktop quick actions: scan a bill (when the ML service is set up) and add */}
+                    {ML_ENABLED && (
+                        <button
+                            type="button"
+                            onClick={openReceiptScanner}
+                            className="hidden lg:flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+                        >
+                            <ScanLine size={16} className="text-primary" /> Scan bill
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => openAddModal('EXPENSE')}
+                        className="hidden lg:flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover transition-colors"
+                    >
+                        <Plus size={16} /> Add
+                    </button>
 
                     {/* The plan shows in the user menu; the header only flags a failed payment */}
                     {isPastDue && (
@@ -343,8 +425,20 @@ const MainLayout = () => {
                 </div>
 
                 {/* ───── MOBILE BOTTOM TAB BAR ───── */}
-                <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex h-16 items-stretch bg-card/95 backdrop-blur-md border-t border-border shadow-lg">
-                    {bottomTabs.map((tab) => (
+                <nav aria-label="Tabs" className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex h-16 items-stretch bg-card/95 backdrop-blur-md border-t border-border shadow-lg pb-[env(safe-area-inset-bottom)]">
+                    {bottomTabs.map((tab) => tab === null ? (
+                        /* Floating add button */
+                        <div key="add" className="flex flex-1 items-start justify-center">
+                            <button
+                                type="button"
+                                onClick={() => openAddModal('EXPENSE')}
+                                aria-label="Add transaction"
+                                className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-4 ring-background transition-transform active:scale-95"
+                            >
+                                <Plus size={24} />
+                            </button>
+                        </div>
+                    ) : (
                         <NavLink
                             key={tab.path}
                             to={tab.path}
@@ -371,22 +465,15 @@ const MainLayout = () => {
                             )}
                         </NavLink>
                     ))}
-                    {/* Center Add Action (mobile only) */}
-                    <button
-                        onClick={() => openAddModal('EXPENSE')}
-                        className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-primary hover:text-primary/80 transition-colors pt-1"
-                    >
-                        <div className="flex h-7 w-10 items-center justify-center rounded-xl bg-primary/15">
-                            <Plus size={19} />
-                        </div>
-                        <span>Add</span>
-                    </button>
                 </nav>
             </div>
 
             {/* ───── ASSISTANT (ML service) ───── */}
             {/* CHATBOT (disabled): {ML_ENABLED && <ChatbotPanel />} */}
             {ML_ENABLED && <ReceiptScanModal isOpen={scanOpen} onClose={() => setScanOpen(false)} />}
+
+            <CommandPalette onAdd={openAddModal} onScan={openReceiptScanner} />
+            <Onboarding onAdd={openAddModal} />
 
             {/* ───── TRANSACTION MODAL ───── */}
             <TransactionModal

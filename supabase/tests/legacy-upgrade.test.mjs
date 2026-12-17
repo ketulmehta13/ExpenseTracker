@@ -8,6 +8,7 @@ import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
 import { vector } from '@electric-sql/pglite/vector';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { premiumFeatureChecks } from './premium-features.checks.mjs';
 
 const repo = process.argv[2];
 const migration = (name) => readFileSync(`${repo}/supabase/migrations/${name}`, 'utf8');
@@ -270,5 +271,13 @@ await check('bills are stored only in the owner\'s folder', async () => {
     );
   });
 });
+
+// ── Budgets, recurring rules, goals and accounts on bigint category ids ──
+await db.exec(migration('20261217000000_budgets_recurring_goals_accounts.sql'));
+await db.exec(migration('20261217000000_budgets_recurring_goals_accounts.sql')); // must be re-runnable
+console.log('Production replica after budgets/recurring/goals/accounts:');
+const ERIN = '66666666-6666-6666-6666-666666666666';
+await db.query(`INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, 'erin@example.com', '{"username":"erin"}')`, [ERIN]);
+await premiumFeatureChecks({ db, asRole, check, userA: BOB, userB: ERIN });
 
 console.log(`\n${passed} checks passed`);

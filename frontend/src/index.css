@@ -3,6 +3,9 @@
 
 @plugin "tailwindcss-animate";
 
+/* Dark mode follows the .dark class on <html> (set by lib/theme.js), not the OS alone */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================
    DESIGN TOKENS: a clean, Google-style theme (white surfaces, blue
    accent, thin borders, 8px corners). Bricolage Grotesque for headings,
@@ -130,7 +133,49 @@
 
     --radius: 8px;
   }
+
+  /* Dark theme: deep blue-grey surfaces, the same blue accent, softer borders */
+  .dark {
+    --background: 220 20% 8%;
+    --foreground: 210 20% 94%;
+    --card: 220 18% 12%;
+    --card-foreground: 210 20% 94%;
+    --surface: 220 18% 12%;
+    --surface-muted: 220 18% 10%;
+    --popover: 220 18% 13%;
+    --popover-foreground: 210 20% 94%;
+    --primary: 214 90% 62%;
+    --primary-foreground: 220 30% 8%;
+    --primary-hover: 214 90% 68%;
+    --primary-dark: 214 90% 72%;
+    --primary-light: 214 50% 20%;
+    --secondary: 214 40% 20%;
+    --secondary-foreground: 214 90% 80%;
+    --muted: 220 14% 18%;
+    --muted-foreground: 215 12% 66%;
+    --accent: 214 40% 20%;
+    --accent-foreground: 214 90% 80%;
+    --destructive: 4 80% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 22%;
+    --input: 220 13% 24%;
+    --ring: 214 90% 62%;
+    --income: 142 55% 52%;
+    --income-foreground: 220 30% 8%;
+    --income-muted: 142 30% 16%;
+    --expense: 4 80% 64%;
+    --expense-foreground: 220 30% 8%;
+    --expense-muted: 4 40% 18%;
+    --sidebar: 220 18% 12%;
+    --sidebar-foreground: 210 20% 94%;
+    --sidebar-border: 220 13% 22%;
+    --sidebar-active: 214 90% 72%;
+    --sidebar-active-bg: 214 40% 20%;
+    --text-primary: 210 20% 94%;
+    --text-secondary: 215 12% 66%;
+  }
 }
+
 
 /* ============================================================
    GLOBAL BASE STYLES
@@ -142,6 +187,16 @@
 
   html {
     color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Visible keyboard focus everywhere, never on mouse clicks */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   body {
@@ -185,4 +240,14 @@
    which trapped modals inside the page box (clipped under the header). */
 .page-enter {
   animation: fadeIn 0.2s ease-out;
+}
+
+/* Respect "reduce motion": no entrance animations, transitions or smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

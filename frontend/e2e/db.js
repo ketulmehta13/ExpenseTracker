@@ -59,6 +59,11 @@ export async function seed(rows) {
 /** Delete every transaction the suite created. */
 export async function cleanup() {
     const { client } = await testClient();
+    // Rules first, so none adds a transaction back. These tables exist only after the planning
+    // migration; a "table missing" error just means there is nothing to clean.
+    await client.from('recurring_rules').delete().like('title', `${PREFIX}%`);
+    await client.from('savings_goals').delete().like('name', `${PREFIX}%`);
+    await client.from('accounts').delete().like('name', `${PREFIX}%`);
     const { error } = await client.from('transactions').delete().like('title', `${PREFIX}%`);
     if (error) throw error;
 }

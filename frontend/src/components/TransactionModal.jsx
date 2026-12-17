@@ -8,6 +8,9 @@ import { todayISODate } from '../lib/dates';
 import { suggestCategoryML } from '../services/mlService';
 import { ML_ENABLED } from '../lib/features';
 import { openReceipt, openReceiptScanner } from '../lib/receipts';
+import { getMoneyAccounts, planningAvailable, runDueRules, saveRecurringRule } from '../services/planning';
+import { nextOccurrence } from '../lib/planning';
+import { parseDate } from '../lib/dates';
 
 /**
  * A category suggestion from the ML service, in the chip's shape. The service checks the
@@ -64,6 +67,10 @@ const TransactionModal = ({
     const [aiSuggestion, setAiSuggestion] = useState(null);
     const [aiLoading, setAiLoading] = useState(false);
 
+    // Accounts and recurring rules exist only once the planning migration has run
+    const [accounts, setAccounts] = useState([]);
+    const [rulesReady, setRulesReady] = useState(false);
+
     const [form, setForm] = useState({
         type: defaultType,
         title: '',
@@ -71,6 +78,8 @@ const TransactionModal = ({
         category_id: '',
         date: todayISODate(),
         is_recurring: false,
+        account_id: '',
+        repeat: 'monthly',
     });
 
     const firstInputRef = useRef(null);
@@ -86,6 +95,8 @@ const TransactionModal = ({
                     category_id: transaction.category_id || '',
                     date: transaction.date || todayISODate(),
                     is_recurring: transaction.is_recurring || false,
+                    account_id: transaction.account_id || '',
+                    repeat: 'monthly',
                 });
             } else if (prefill) {
                 // QuickAdd pre-fill; category_name_hint is matched once categories have loaded
@@ -96,6 +107,8 @@ const TransactionModal = ({
                     category_id: '',
                     date: prefill.date || todayISODate(),
                     is_recurring: false,
+                    account_id: '',
+                    repeat: 'monthly',
                 });
             } else {
                 setForm({
@@ -105,11 +118,15 @@ const TransactionModal = ({
                     category_id: '',
                     date: todayISODate(),
                     is_recurring: false,
+                    account_id: '',
+                    repeat: 'monthly',
                 });
             }
             setErrors({});
             setAiSuggestion(null);
             loadCategories(transaction ? null : prefill?.category_name_hint);
+            getMoneyAccounts().then(setAccounts, () => setAccounts([]));
+            planningAvailable().then(setRulesReady);
         }
     }, [isOpen, transaction, defaultType, prefill]);
 
@@ -230,6 +247,30 @@ const TransactionModal = ({
                 date: form.date,
                 is_recurring: form.is_recurring,
             };
+            // Only sent when accounts exist, so saving still works before the planning migration
+            if (accounts.length > 0) payload.account_id = form.account_id || null;
+
+            // A new recurring transaction also gets a rule, which adds the next ones on their dates
+            let ruleCreated = false;
+            if (!isEdit && form.is_recurring && rulesReady) {
+                try {
+                    const anchorDay = parseDate(form.date).getDate();
+                    const rule = await saveRecurringRule(null, {
+                        title: payload.title,
+                        amount: payload.amount,
+                        type: payload.type,
+                        category_id: payload.category_id,
+                        account_id: payload.account_id ?? null,
+                        frequency: form.repeat,
+                        anchor_day: anchorDay,
+                        next_date: nextOccurrence(form.date, form.repeat, anchorDay),
+                    });
+                    payload.recurring_rule_id = rule.id;
+                    ruleCreated = true;
+                } catch {
+                    // The transaction is still saved, just without the rule
+                }
+            }
 
             if (isEdit) {
                 await updateTransaction(transaction.id, payload);
@@ -241,6 +282,10 @@ const TransactionModal = ({
                         ? '💰 Income added!'
                         : '💸 Expense recorded!'
                 );
+                if (ruleCreated) {
+                    toast.info(`It repeats ${form.repeat === 'weekly' ? 'every week' : 'every month'}. Manage it in Recurring.`);
+                    await runDueRules().catch(() => 0);
+                }
             }
 
             onSuccess?.();
@@ -461,6 +506,24 @@ const TransactionModal = ({
                         </div>
                     </div>
 
+                    {/* Account (once the user has added accounts) */}
+                    {accounts.length > 0 && (
+                        <div>
+                            <label htmlFor="tx-account" className="block text-sm font-medium text-foreground mb-1">
+                                Account
+                            </label>
+                            <select
+                                id="tx-account"
+                                value={form.account_id}
+                                onChange={(e) => set('account_id', e.target.value)}
+                                className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm bg-background text-foreground outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition"
+                            >
+                                <option value="">No account</option>
+                                {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                            </select>
+                        </div>
+                    )}
+
                     {/* Recurring toggle */}
                     <label className="flex items-center gap-2.5 cursor-pointer select-none">
                         <input
@@ -472,6 +535,20 @@ const TransactionModal = ({
                         />
                         <span className="text-sm text-foreground">Mark as recurring transaction</span>
                     </label>
+                    {!isEdit && form.is_recurring && rulesReady && (
+                        <div className="-mt-1 flex items-center gap-2 pl-6">
+                            <label htmlFor="tx-repeat" className="text-sm text-muted-foreground">Repeats</label>
+                            <select
+                                id="tx-repeat"
+                                value={form.repeat}
+                                onChange={(e) => set('repeat', e.target.value)}
+                                className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring/30"
+                            >
+                                <option value="monthly">Every month</option>
+                                <option value="weekly">Every week</option>
+                            </select>
+                        </div>
+                    )}
 
                     {/* Action buttons */}
                     <div className="flex gap-3 pt-1">

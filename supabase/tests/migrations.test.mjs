@@ -6,6 +6,7 @@ import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
 import { vector } from '@electric-sql/pglite/vector';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { premiumFeatureChecks } from './premium-features.checks.mjs';
 
 const repo = process.argv[2];
 const migration = (name) => readFileSync(`${repo}/supabase/migrations/${name}`, 'utf8');
@@ -511,5 +512,11 @@ await check('users can rate only their own answers, once each', async () => {
   const left = await db.query('SELECT count(*)::int AS n FROM chat_feedback WHERE message_id = $1', [id]);
   assert.equal(left.rows[0].n, 0);
 });
+
+// ── Budgets, recurring rules, goals and accounts (re-runnable) ──────────────
+await db.exec(migration('20261217000000_budgets_recurring_goals_accounts.sql'));
+await db.exec(migration('20261217000000_budgets_recurring_goals_accounts.sql'));
+console.log('After the budgets/recurring/goals/accounts migration:');
+await premiumFeatureChecks({ db, asRole, check, userA: BEN, userB: CAT });
 
 console.log(`\n${passed} checks passed`);

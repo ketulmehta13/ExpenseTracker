@@ -19,6 +19,10 @@ import Profile from './pages/Profile';
 import Home from './pages/Home';
 import Categories from './pages/Categories';
 import Upgrade from './pages/Upgrade';
+import Budgets from './pages/Budgets';
+import Recurring from './pages/Recurring';
+import Goals from './pages/Goals';
+import Accounts from './pages/Accounts';
 import NotFound from './pages/NotFound';
 
 // AuthProvider shows a splash until the session is restored, so `user` is settled here
@@ -48,6 +52,10 @@ function AppRoutes() {
                 <Route path="transactions" element={<Transactions />} />
                 <Route path="analytics" element={<Analytics />} />
                 <Route path="categories" element={<Categories />} />
+                <Route path="budgets" element={<Budgets />} />
+                <Route path="recurring" element={<Recurring />} />
+                <Route path="goals" element={<Goals />} />
+                <Route path="accounts" element={<Accounts />} />
                 <Route path="settings" element={<Profile />} />
                 <Route path="upgrade" element={BILLING_ENABLED ? <Upgrade /> : <Navigate to="/dashboard" replace />} />
                 <Route path="profile" element={<Navigate to="/dashboard/settings" replace />} />

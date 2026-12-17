@@ -19,6 +19,9 @@ import { distinctCategoryColors } from '../lib/categoryColors';
 import QuickAdd from '../components/QuickAdd';
 import SpendingInsights from '../components/SpendingInsights';
 import { ML_ENABLED } from '../lib/features';
+import MonthGlance from '../components/dashboard/MonthGlance';
+import PlanningCards from '../components/dashboard/PlanningCards';
+import { LoadError } from '../components/planning/PageStates';
 
 /* ── Date range options ── */
 const DATE_RANGES = PERIODS.filter((p) =>
@@ -94,6 +97,7 @@ const Dashboard = () => {
     const userId = user?.id;
     const [allTransactions, setAllTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [profile, setProfile] = useState(null);
     const [dateRange, setDateRange] = useState('this_month');
     const [txModal, setTxModal] = useState({ open: false, type: 'EXPENSE', prefill: null });
@@ -107,8 +111,10 @@ const Dashboard = () => {
             ]);
             setAllTransactions(txs);
             setProfile(prof);
+            setLoadFailed(false);
         } catch (err) {
             console.error('Dashboard fetch error', err);
+            setLoadFailed(true);
         } finally {
             setLoading(false);
         }
@@ -236,6 +242,9 @@ const Dashboard = () => {
     };
 
     if (loading) return <SkeletonDashboard />;
+    if (loadFailed && allTransactions.length === 0) {
+        return <LoadError onRetry={fetchData} message="We couldn't load your dashboard. Check your connection and try again." />;
+    }
 
     return (
         <div className="space-y-6 page-enter">
@@ -305,13 +314,17 @@ const Dashboard = () => {
                 />
             </div>
 
+            {/* ── This month at a glance, then budgets and upcoming bills ── */}
+            {allTransactions.length > 0 && <MonthGlance transactions={allTransactions} monthlyBudget={profile?.monthly_budget} />}
+            <PlanningCards transactions={allTransactions} />
+
             {/* ── Charts row ── */}
             {allTransactions.length === 0 ? (
                 <EmptyState
                     icon={<Wallet size={32} />}
                     title="No transactions yet"
-                    description="Add your first transaction using the button above to see your financial overview here."
-
+                    description="Add your first income or expense to see your overview, charts and insights here."
+                    ctaLabel="Add a transaction"
                     onCta={() => setTxModal({ open: true, type: 'EXPENSE' })}
                 />
             ) : (

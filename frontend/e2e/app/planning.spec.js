@@ -47,6 +47,7 @@ test('Ctrl+K opens the palette: go to a page, search transactions, Escape closes
 
 test('the palette adds an expense and switches the theme, which survives a reload', async ({ page }) => {
     await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.keyboard.press('Control+k');
     await page.getByRole('combobox', { name: 'Command' }).fill('add exp');
     await page.keyboard.press('ArrowDown'); // past "Search transactions for…"

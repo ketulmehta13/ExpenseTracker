@@ -232,7 +232,7 @@ const Home = () => {
     return (
         <div className="min-h-screen w-full bg-background font-sans text-foreground">
             {/* Header */}
-            <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
+            <header className="sticky top-0 z-50 border-b border-border bg-background">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
                     <div className="flex items-center gap-2.5">
                         <img src={logoIcon} alt="" width="32" height="32" className="h-8 w-8 rounded-lg object-contain" />

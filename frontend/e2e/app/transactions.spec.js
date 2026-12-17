@@ -134,10 +134,6 @@ test.describe('with seeded data', () => {
     });
 
     test('category filter shows only that category', async ({ page }) => {
-        // KNOWN BUG in the live app (found by this suite, not fixed yet): the filter compares the
-        // dropdown's text value with the numeric category_id, so every category shows 0 results.
-        // Remove this line once it is fixed; Playwright reports it if it starts passing.
-        test.fail();
         await page.goto('/dashboard/transactions');
         await search(page, tag);
         await page.getByRole('button', { name: 'Filters' }).click();

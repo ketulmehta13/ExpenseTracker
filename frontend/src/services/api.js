@@ -137,6 +137,152 @@ export const getTransactions = async (filterType = '', historyMonths = null) => 
     }));
 };
 
+// ── Server-side filtering for the Transactions page ─────────────────────────
+// Filters: { search, type, categoryId, from, to, min, max, historyMonths }.
+// `categories` (the user's list) lets the search also match category names.
+
+/** Text safe inside a PostgREST or() filter: its separators and wildcards are dropped. */
+const searchTerm = (text) => String(text || '').replace(/[%*,()\\"]/g, ' ').trim();
+
+const applyTransactionFilters = (query, filters = {}, categories = []) => {
+    const { search, type, categoryId, from, to, min, max, historyMonths } = filters;
+    if (type) query = query.eq('type', type);
+    if (categoryId) query = query.eq('category_id', categoryId);
+    // A free plan's history cutoff wins over an earlier From date
+    const cutoff = historyMonths ? historyCutoffISODate(historyMonths) : null;
+    const start = [from, cutoff].filter(Boolean).sort().pop();
+    if (start) query = query.gte('date', start);
+    if (to) query = query.lte('date', to);
+    if (min !== '' && min != null && !Number.isNaN(Number(min))) query = query.gte('amount', Number(min));
+    if (max !== '' && max != null && !Number.isNaN(Number(max))) query = query.lte('amount', Number(max));
+    const term = searchTerm(search);
+    if (term) {
+        const lower = term.toLowerCase();
+        const categoryIds = categories.filter((c) => c.name?.toLowerCase().includes(lower)).map((c) => c.id);
+        const parts = [`title.ilike.*${term}*`];
+        if (categoryIds.length) parts.push(`category_id.in.(${categoryIds.join(',')})`);
+        query = query.or(parts.join(','));
+    }
+    return query;
+};
+
+const applySort = (query, sort = {}) => {
+    const ascending = sort.dir === 'asc';
+    if (sort.by === 'amount') return query.order('amount', { ascending }).order('id', { ascending });
+    return query
+        .order('date', { ascending })
+        .order('created_at', { ascending })
+        .order('id', { ascending });
+};
+
+const withCategoryName = (t) => ({ ...t, category_name: t.categories?.name || null });
+
+/**
+ * One page of the user's transactions matching `filters`, sorted on the server.
+ * @returns {Promise<{ rows: object[], count: number }>} count is every matching row
+ */
+export const getTransactionsPage = async (filters, { page = 1, pageSize = 25, sort } = {}, categories = []) => {
+    const fromRow = (page - 1) * pageSize;
+    const query = applySort(
+        applyTransactionFilters(
+            supabase.from('transactions').select('*, categories(name)', { count: 'exact' }),
+            filters,
+            categories,
+        ),
+        sort,
+    ).range(fromRow, fromRow + pageSize - 1);
+    const { data, count, error } = await query;
+    if (error) throw error;
+    return { rows: data.map(withCategoryName), count: count ?? 0 };
+};
+
+/** How many transactions the user has in all (within a free plan's history). */
+export const countTransactions = async (historyMonths = null) => {
+    let query = supabase.from('transactions').select('id', { count: 'exact', head: true });
+    if (historyMonths) query = query.gte('date', historyCutoffISODate(historyMonths));
+    const { count, error } = await query;
+    if (error) throw error;
+    return count ?? 0;
+};
+
+/** Read every row of a query in pages: one request is cut off at the max-rows limit. */
+const fetchAllPages = async (build) => {
+    const rows = [];
+    for (let from = 0; ; from += FETCH_PAGE_SIZE) {
+        const { data, error } = await build().range(from, from + FETCH_PAGE_SIZE - 1);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < FETCH_PAGE_SIZE) return rows;
+    }
+};
+
+/**
+ * Every matching transaction, but only id, title, type and amount: enough for the filtered
+ * totals and for "select all matching", and light even at 10,000+ rows.
+ */
+export const getMatchingTransactionKeys = (filters, categories = []) => fetchAllPages(() =>
+    applyTransactionFilters(supabase.from('transactions').select('id,title,type,amount'), filters, categories)
+        .order('id', { ascending: true }));
+
+/** Every matching transaction with its category name, sorted, for exports. */
+export const getAllMatchingTransactions = async (filters, sort, categories = []) => {
+    const rows = await fetchAllPages(() =>
+        applySort(applyTransactionFilters(supabase.from('transactions').select('*, categories(name)'), filters, categories), sort));
+    return rows.map(withCategoryName);
+};
+
+// Bulk requests go in chunks: a long id list would overflow the request URL
+const BULK_CHUNK = 200;
+const chunks = (list, size = BULK_CHUNK) => {
+    const out = [];
+    for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+    return out;
+};
+
+/** Full rows (with category names) for a list of ids, e.g. to export a selection. */
+export const getTransactionsByIds = async (ids) => {
+    const rows = [];
+    for (const part of chunks(ids)) {
+        const { data, error } = await supabase.from('transactions').select('*, categories(name)').in('id', part);
+        if (error) throw error;
+        rows.push(...data);
+    }
+    return rows.map(withCategoryName);
+};
+
+/**
+ * Delete several transactions, 200 at a time, then remove scanned bills nothing uses any more.
+ * @returns {Promise<number>} how many rows were deleted
+ */
+export const deleteTransactions = async (ids) => {
+    const paths = new Set();
+    let deleted = 0;
+    for (const part of chunks(ids)) {
+        // select() of every column: receipt_path exists only once the receipts migration ran
+        const { data, error } = await supabase.from('transactions').delete().in('id', part).select();
+        if (error) throw error;
+        deleted += data.length;
+        data.forEach((row) => row.receipt_path && paths.add(row.receipt_path));
+    }
+    for (const path of paths) await removeReceiptIfUnused(path);
+    return deleted;
+};
+
+/** Move several transactions to one category (null for none), 200 at a time. */
+export const updateTransactionsCategory = async (ids, categoryId) => {
+    let updated = 0;
+    for (const part of chunks(ids)) {
+        const { data, error } = await supabase
+            .from('transactions')
+            .update({ category_id: categoryId || null })
+            .in('id', part)
+            .select('id');
+        if (error) throw error;
+        updated += data.length;
+    }
+    return updated;
+};
+
 /**
  * Create a new transaction.
  */

@@ -319,15 +319,6 @@ const Home = () => {
                     </button>
                 </div>
             </section>
-
-            <footer className="border-t border-border">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 text-xs text-muted-foreground sm:px-8">
-                    <span className="flex items-center gap-2 font-medium text-foreground">
-                        <img src={logoIcon} alt="" className="h-5 w-5 rounded object-contain" /> Expense Tracker
-                    </span>
-                    <a href="#features" className="hover:text-foreground">Features</a>
-                </div>
-            </footer>
         </div>
     );
 };

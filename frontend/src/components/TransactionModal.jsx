@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, TrendingUp, TrendingDown, Loader2, Plus, Sparkles, ScanLine, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { createTransaction, updateTransaction, getCategories, createCategory } from '../services/api';
+import { warnIfOverMonthlyBudget } from '../services/budgetAlert';
 import { useAuth } from '../context/AuthContext';
 import { todayISODate } from '../lib/dates';
 import { suggestCategoryML } from '../services/mlService';
@@ -288,6 +289,7 @@ const TransactionModal = ({
                 }
             }
 
+            if (form.type === 'EXPENSE') warnIfOverMonthlyBudget(user.id);
             onSuccess?.();
             onClose();
         } catch (err) {

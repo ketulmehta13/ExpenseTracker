@@ -1,6 +1,10 @@
 import { addDays, addMonths, differenceInCalendarDays, getDaysInMonth, setDate, startOfMonth } from 'date-fns';
 import { parseDate, toISODate } from './dates';
 
+/** The largest amount the database stores (numeric(12, 2)), with some room to spare. */
+export const MAX_AMOUNT = 999999999;
+export const TOO_LARGE = 'That amount is too large. Enter less than ₹1,00,00,00,000.';
+
 /**
  * Where a category stands against its monthly budget:
  * ok under 75%, near from 75% to 100%, over above 100%.

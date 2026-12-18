@@ -6,14 +6,25 @@ export const inputClass =
     'w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/30';
 
 /** A labelled form field; `error` shows under it. */
-export const Field = ({ id, label, error, hint, children }) => (
-    <div>
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-muted-foreground">{label}</label>
-        {children}
-        {hint && !error && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-        {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
-    </div>
-);
+export const Field = ({ id, label, error, hint, children }) => {
+    const noteId = error || hint ? `${id}-note` : undefined;
+    // The field itself says when it's wrong, and screen readers read the message with it
+    const control = React.isValidElement(children)
+        ? React.cloneElement(children, {
+            'aria-invalid': error ? true : undefined,
+            'aria-describedby': noteId,
+            className: `${children.props.className || ''}${error ? ' border-destructive focus:border-destructive focus:ring-destructive/30' : ''}`,
+        })
+        : children;
+    return (
+        <div>
+            <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-muted-foreground">{label}</label>
+            {control}
+            {hint && !error && <p id={noteId} className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+            {error && <p id={noteId} role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
+        </div>
+    );
+};
 
 /**
  * A form dialog: a bottom sheet on phones, a centred card on larger screens. Escape or the
@@ -21,15 +32,19 @@ export const Field = ({ id, label, error, hint, children }) => (
  */
 const Sheet = ({ isOpen, title, description, onClose, onSubmit, submitLabel = 'Save', saving = false, children }) => {
     const panelRef = useRef(null);
+    // Pages pass a new onClose on every render. Reading it from a ref keeps the effect below
+    // to opening only: before, each keystroke re-ran it and focus jumped back to the first field.
+    const onCloseRef = useRef(onClose);
+    useEffect(() => { onCloseRef.current = onClose; });
 
     useEffect(() => {
         if (!isOpen) return undefined;
-        const first = panelRef.current?.querySelector('input, select, textarea');
+        const first = panelRef.current?.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea');
         first?.focus();
-        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 

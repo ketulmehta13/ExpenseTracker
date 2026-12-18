@@ -4,6 +4,7 @@ import { AlertTriangle, Camera, ChevronDown, FileText, FileUp, Loader2, ScanLine
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { createTransactions, getCategories, uploadReceipt } from '../services/api';
+import { warnIfOverMonthlyBudget } from '../services/budgetAlert';
 import { scanReceipt, wakeMlService } from '../services/mlService';
 import { prepareReceiptFile } from '../lib/receiptFile';
 import { todayISODate } from '../lib/dates';
@@ -192,6 +193,7 @@ const ReceiptScanModal = ({ isOpen, onClose }) => {
                 toast.info('Saved. Linking bills to transactions needs a database update; see the docs.');
             }
             window.dispatchEvent(new CustomEvent('transaction-updated'));
+            warnIfOverMonthlyBudget(user.id);
             setSaving(false);
             reset();
             onClose();

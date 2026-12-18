@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Banknote, CreditCard, Landmark, Pencil, Smartphone, Trash2, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
+import { MAX_AMOUNT, TOO_LARGE } from '../lib/planning';
 import { ACCOUNT_KINDS, deleteMoneyAccount, getMoneyAccounts, isSetupNeeded, saveMoneyAccount } from '../services/planning';
 import { useLoad } from '../hooks/useLoad';
 import { formatCurrency } from '../lib/formatters';
@@ -20,7 +21,11 @@ const Accounts = () => {
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(null);
 
-    const set = (key, value) => setSheet((s) => ({ ...s, [key]: value }));
+    // Editing a field clears its error message
+    const set = (key, value) => {
+        setSheet((s) => ({ ...s, [key]: value }));
+        setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+    };
     const openNew = () => { setErrors({}); setSheet({ name: '', kind: 'upi', opening_balance: '' }); };
     const openEdit = (a) => { setErrors({}); setSheet({ id: a.id, name: a.name, kind: a.kind, opening_balance: String(a.opening_balance) }); };
 
@@ -29,6 +34,7 @@ const Accounts = () => {
         const errs = {};
         if (!sheet.name.trim()) errs.name = 'Name it, like "HDFC savings" or "Wallet".';
         if (Number.isNaN(opening)) errs.opening_balance = 'Enter a number, or leave it empty.';
+        else if (Math.abs(opening) > MAX_AMOUNT) errs.opening_balance = TOO_LARGE;
         setErrors(errs);
         if (Object.keys(errs).length) return;
         setSaving(true);

@@ -5,7 +5,7 @@ import { deleteGoal, getGoals, isSetupNeeded, saveGoal } from '../services/plann
 import { useLoad } from '../hooks/useLoad';
 import { todayISODate } from '../lib/dates';
 import { formatCurrencyWhole, formatDate } from '../lib/formatters';
-import { goalPlan } from '../lib/planning';
+import { goalPlan, MAX_AMOUNT, TOO_LARGE } from '../lib/planning';
 import ConfirmModal from '../components/ConfirmModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import Sheet, { Field, inputClass } from '../components/planning/Sheet';
@@ -96,7 +96,11 @@ const Goals = () => {
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(null);
 
-    const set = (key, value) => setSheet((s) => ({ ...s, [key]: value }));
+    // Editing a field clears its error message
+    const set = (key, value) => {
+        setSheet((s) => ({ ...s, [key]: value }));
+        setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+    };
     const openNew = () => { setErrors({}); setSheet({ emoji: '🎯', name: '', target_amount: '', saved_amount: '', deadline: '' }); };
     const openEdit = (g) => {
         setErrors({});
@@ -109,7 +113,9 @@ const Goals = () => {
         const errs = {};
         if (!sheet.name.trim()) errs.name = 'Name your goal, like "Goa trip".';
         if (!(target > 0)) errs.target_amount = 'Enter a target above zero.';
+        else if (target > MAX_AMOUNT) errs.target_amount = TOO_LARGE;
         if (!(saved >= 0)) errs.saved_amount = 'Enter zero or more.';
+        else if (saved > MAX_AMOUNT) errs.saved_amount = TOO_LARGE;
         if (sheet.deadline && sheet.deadline < todayISODate() && !sheet.id) errs.deadline = 'Pick a date in the future.';
         setErrors(errs);
         if (Object.keys(errs).length) return;
@@ -135,6 +141,7 @@ const Goals = () => {
     const submitDeposit = async () => {
         const amount = parseFloat(deposit.amount);
         if (!(amount > 0)) { setErrors({ deposit: 'Enter an amount above zero.' }); return; }
+        if (Number(deposit.goal.saved_amount) + amount > MAX_AMOUNT) { setErrors({ deposit: TOO_LARGE }); return; }
         setSaving(true);
         try {
             const next = Math.round((Number(deposit.goal.saved_amount) + amount) * 100) / 100;

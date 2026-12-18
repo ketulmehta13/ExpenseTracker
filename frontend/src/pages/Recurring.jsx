@@ -8,7 +8,7 @@ import {
 import { useLoad } from '../hooks/useLoad';
 import { parseDate, todayISODate } from '../lib/dates';
 import { formatCurrency, formatDate } from '../lib/formatters';
-import { describeFrequency } from '../lib/planning';
+import { describeFrequency, MAX_AMOUNT, TOO_LARGE } from '../lib/planning';
 import CategoryIcon from '../components/CategoryIcon';
 import ConfirmModal from '../components/ConfirmModal';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -41,7 +41,11 @@ const Recurring = () => {
         .filter((r) => r.active && r.type === 'EXPENSE')
         .reduce((sum, r) => sum + Number(r.amount) * (r.frequency === 'weekly' ? 52 / 12 : 1), 0);
 
-    const set = (key, value) => setSheet((s) => ({ ...s, [key]: value }));
+    // Editing a field clears its error message
+    const set = (key, value) => {
+        setSheet((s) => ({ ...s, [key]: value }));
+        setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+    };
     const openNew = () => { setErrors({}); setSheet(emptyRule()); };
     const openEdit = (r) => {
         setErrors({});
@@ -56,6 +60,7 @@ const Recurring = () => {
         const errs = {};
         if (!sheet.title.trim()) errs.title = 'Give it a name, like Rent or Netflix.';
         if (!(amount > 0)) errs.amount = 'Enter an amount above zero.';
+        else if (amount > MAX_AMOUNT) errs.amount = TOO_LARGE;
         if (!sheet.next_date) errs.next_date = 'Pick the next date.';
         setErrors(errs);
         if (Object.keys(errs).length) return;

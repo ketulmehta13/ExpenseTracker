@@ -92,7 +92,9 @@ export const updateProfile = async (userId, updates) => {
         if ('first_name' in updates) meta.first_name = updates.first_name;
         if ('last_name' in updates) meta.last_name = updates.last_name;
         const { error: metaError } = await supabase.auth.updateUser({ data: meta });
-        if (metaError) console.warn('Profile saved, but the name in the header did not update:', metaError.message);
+        if (metaError) console.warn('Profile saved, but the sign-in name did not update:', metaError.message);
+        // The header listens for this and shows the new name at once
+        window.dispatchEvent(new CustomEvent('profile-updated', { detail: data }));
     }
     return data;
 };

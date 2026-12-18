@@ -14,7 +14,7 @@ export const getTheme = () => {
 
 export const applyTheme = (theme = getTheme()) => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#12161d' : '#1a73e8');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a0c10' : '#f8f9fb');
     listeners.forEach((fn) => fn());
 };
 
@@ -36,3 +36,11 @@ const subscribe = (fn) => {
 
 /** The current theme, re-rendering when it changes. */
 export const useTheme = () => useSyncExternalStore(subscribe, getTheme);
+
+/**
+ * A theme colour as a plain value, for chart libraries that draw SVG attributes and cannot
+ * read CSS variables. Call it during render in a component that uses useTheme(), so the
+ * chart redraws with the right colours when the theme changes.
+ */
+export const cssVar = (name) =>
+    getComputedStyle(document.documentElement).getPropertyValue(name.startsWith('--') ? name : `--${name}`).trim();

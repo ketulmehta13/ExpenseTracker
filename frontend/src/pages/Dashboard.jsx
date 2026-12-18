@@ -15,7 +15,8 @@ import { SkeletonDashboard } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import TransactionModal from '../components/TransactionModal';
 import CategoryIcon from '../components/CategoryIcon';
-import { distinctCategoryColors } from '../lib/categoryColors';
+import { chartCategoryColors } from '../lib/categories';
+import { cssVar, useTheme } from '../lib/theme';
 import QuickAdd from '../components/QuickAdd';
 import SpendingInsights from '../components/SpendingInsights';
 import { ML_ENABLED } from '../lib/features';
@@ -24,7 +25,6 @@ import PlanningCards from '../components/dashboard/PlanningCards';
 import { LoadError } from '../components/planning/PageStates';
 import CountAmount from '../components/dashboard/CountAmount';
 import AnimatedList from '../components/reactbits/AnimatedList';
-import { useTheme } from '../lib/theme';
 
 /* ── Date range options ── */
 const DATE_RANGES = PERIODS.filter((p) =>
@@ -63,7 +63,7 @@ const SummaryCard = ({ label, value, subtext, icon: Icon, accentClass, trend, to
                 <Icon className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
             </div>
         </div>
-        <p className="text-2xl max-sm:text-lg font-bold text-foreground font-display truncate">{value}</p>
+        <p className="text-2xl max-sm:text-lg font-bold text-foreground amount truncate">{value}</p>
         {subtext && <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground truncate">{subtext}</p>}
         {trendValue && (
             <div className={`mt-1.5 sm:mt-2 flex items-center gap-1 text-[11px] sm:text-xs font-semibold ${TREND_TONE[tone]}`}>
@@ -79,13 +79,13 @@ const SummaryCard = ({ label, value, subtext, icon: Icon, accentClass, trend, to
 const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
     return (
-        <div className="rounded-xl bg-card border border-border shadow-xl px-3 py-2.5 text-xs">
+        <div className="rounded-xl bg-card border border-border shadow-floating px-3 py-2.5 text-xs">
             <p className="font-semibold text-foreground mb-1">{label}</p>
             {payload.map((p) => (
                 <div key={p.dataKey} className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ background: p.fill || p.color }} />
                     <span className="text-muted-foreground capitalize">{p.dataKey}:</span>
-                    <span className="font-semibold text-foreground">{formatCurrency(p.value)}</span>
+                    <span className="amount font-semibold text-foreground">{formatCurrency(p.value)}</span>
                 </div>
             ))}
         </div>
@@ -166,7 +166,7 @@ const Dashboard = () => {
     }, [allTransactions]);
 
     /* ── Category donut data ── */
-    const pieData = React.useMemo(() => {
+    const pieRows = React.useMemo(() => {
         const map = {};
         filteredTransactions
             .filter((t) => t.type === 'EXPENSE')
@@ -178,9 +178,11 @@ const Dashboard = () => {
             .map(([name, value]) => ({ name, value }))
             .sort((a, b) => b.value - a.value);
         const total = rows.reduce((s, r) => s + r.value, 0);
-        const colors = distinctCategoryColors(rows.map((r) => r.name));
-        return rows.map((r, i) => ({ ...r, color: colors[i], share: total ? (r.value / total) * 100 : 0 }));
+        return rows.map((r) => ({ ...r, share: total ? (r.value / total) * 100 : 0 }));
     }, [filteredTransactions]);
+    // Colours are read from the theme on every render, so the donut follows light and dark
+    const pieColors = chartCategoryColors(pieRows.map((r) => r.name));
+    const pieData = pieRows.map((r, i) => ({ ...r, color: pieColors[i] }));
 
     /* ── Recent activity (last 8) ── */
     const recentActivity = React.useMemo(
@@ -335,7 +337,7 @@ const Dashboard = () => {
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Income vs Expense bar chart */}
-                    <div className="flex flex-col rounded-2xl border border-border bg-card p-5">
+                    <div className="flex flex-col rounded-2xl border border-border bg-card shadow-card p-5">
                         <h3 className="font-semibold text-foreground mb-0.5">Income vs Expenses</h3>
                         <p className="text-xs text-muted-foreground mb-3">Last 6 months</p>
                         <div className="min-h-[220px] flex-1">
@@ -346,30 +348,30 @@ const Dashboard = () => {
                                         fontSize={11}
                                         tickLine={false}
                                         axisLine={false}
-                                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                                        tick={{ fill: cssVar('--muted-foreground') }}
                                     />
                                     <YAxis
                                         fontSize={11}
                                         tickLine={false}
                                         axisLine={false}
-                                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                                        tick={{ fill: cssVar('--muted-foreground') }}
                                         tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}
                                     />
-                                    <RTooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted)/0.4)' }} />
+                                    <RTooltip content={<CustomTooltip />} cursor={{ fill: cssVar('--muted') }} />
                                     <Legend
                                         formatter={(v) => (
-                                            <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 11 }}>{v}</span>
+                                            <span style={{ color: 'var(--muted-foreground)', fontSize: 11 }}>{v}</span>
                                         )}
                                     />
-                                    <Bar dataKey="Income" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                                    <Bar dataKey="Expense" fill="#93bbf5" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                                    <Bar dataKey="Income" fill={cssVar('--income')} radius={[4, 4, 0, 0]} maxBarSize={28} />
+                                    <Bar dataKey="Expense" fill={cssVar('--expense')} radius={[4, 4, 0, 0]} maxBarSize={28} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
 
                     {/* Recent Activity */}
-                    <div className="rounded-2xl border border-border bg-card p-5">
+                    <div className="rounded-2xl border border-border bg-card shadow-card p-5">
                         <div className="mb-3 flex items-start justify-between gap-3">
                             <div>
                                 <h3 className="font-semibold text-foreground mb-0.5">Recent Activity</h3>
@@ -416,7 +418,7 @@ const Dashboard = () => {
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className={`text-sm font-bold flex-shrink-0 ml-3 ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
+                                        <span className={`amount text-sm font-bold flex-shrink-0 ml-3 ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                                             {t.type === 'INCOME' ? '+' : '−'}{formatCurrency(t.amount)}
                                         </span>
                                     </>
@@ -429,7 +431,7 @@ const Dashboard = () => {
 
             {/* ── Category donut chart ── */}
             {pieData.length > 0 && (
-                <div className="rounded-2xl border border-border bg-card p-5">
+                <div className="rounded-2xl border border-border bg-card shadow-card p-5">
                     <h3 className="font-semibold text-foreground mb-0.5">Expense Breakdown</h3>
                     <p className="text-xs text-muted-foreground mb-4">By category — {DATE_RANGES.find(r => r.id === dateRange)?.label}</p>
                     <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -452,8 +454,8 @@ const Dashboard = () => {
                                     <RTooltip
                                         formatter={(v) => [formatCurrency(v), '']}
                                         contentStyle={{
-                                            background: 'hsl(var(--card))',
-                                            border: '1px solid hsl(var(--border))',
+                                            background: 'var(--card)',
+                                            border: '1px solid var(--border)',
                                             borderRadius: 12,
                                             fontSize: 12,
                                         }}

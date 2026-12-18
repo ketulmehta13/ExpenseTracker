@@ -16,7 +16,7 @@ import PlanBadge from '../components/PlanBadge';
 
 /* ── Section wrapper ── */
 const Section = ({ id, title, icon: Icon, children }) => (
-    <div id={id} className="rounded-2xl border border-border bg-card overflow-hidden w-full shadow-sm scroll-mt-6">
+    <div id={id} className="rounded-2xl border border-border bg-card shadow-card overflow-hidden w-full scroll-mt-6">
         <div className="flex items-center gap-2.5 border-b border-border px-6 py-4 bg-surface">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted">
                 <Icon size={16} className="text-muted-foreground" />
@@ -246,7 +246,7 @@ const Profile = () => {
             <div className="space-y-6 w-full page-enter">
                 <Skeleton className="h-9 w-48" />
                 {[1, 2, 3].map((i) => (
-                    <div key={i} className="rounded-2xl border border-border bg-card p-6 space-y-3 w-full">
+                    <div key={i} className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-3 w-full">
                         <Skeleton className="h-5 w-32" />
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-10 w-full" />
@@ -546,8 +546,8 @@ const Profile = () => {
             {/* Modals are portaled to <body> so the overlay always covers the whole viewport */}
             {deleteModal && createPortal(
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4" aria-modal="true">
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { setDeleteModal(false); setDeleteInput(''); }} />
-                    <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+                    <div className="absolute inset-0 bg-scrim backdrop-blur-sm" onClick={() => { setDeleteModal(false); setDeleteInput(''); }} />
+                    <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-floating p-5 space-y-4 animate-in fade-in zoom-in-95 duration-200">
                         <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
                                 <AlertTriangle size={20} />
@@ -589,8 +589,8 @@ const Profile = () => {
             {/* Cancel subscription confirmation modal */}
             {cancelModal && createPortal(
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4" aria-modal="true">
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setCancelModal(false)} />
-                    <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+                    <div className="absolute inset-0 bg-scrim backdrop-blur-sm" onClick={() => setCancelModal(false)} />
+                    <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-floating p-5 space-y-4 animate-in fade-in zoom-in-95 duration-200">
                         <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
                                 <Crown size={20} />

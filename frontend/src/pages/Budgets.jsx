@@ -26,14 +26,14 @@ const BudgetRow = ({ budget, category, spent, onEdit, onDelete }) => {
     const { pct, tone, left } = budgetStatus(spent, limit);
     const style = BUDGET_TONE[tone];
     return (
-        <li className="rounded-2xl border border-border bg-card p-4">
+        <li className="rounded-2xl border border-border bg-card shadow-card p-4">
             <div className="flex items-center gap-3">
                 <CategoryIcon name={category?.name || ''} className="h-10 w-10 rounded-xl" size={18} />
                 <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-foreground">{category?.name || 'Category'}</p>
                         <p className="flex-shrink-0 text-sm text-muted-foreground">
-                            <span className="font-semibold text-foreground">{formatCurrencyWhole(spent)}</span> of {formatCurrencyWhole(limit)}
+                            <span className="amount font-semibold text-foreground">{formatCurrencyWhole(spent)}</span> of {formatCurrencyWhole(limit)}
                         </p>
                     </div>
                     <div
@@ -126,7 +126,7 @@ const Budgets = () => {
             />
 
             {loading ? <ListSkeleton /> : isSetupNeeded(error) ? <SetupNeeded feature="Budgets" /> : error ? <LoadError onRetry={reload} /> : rows.length === 0 ? (
-                <div className="rounded-2xl border border-border bg-card">
+                <div className="rounded-2xl border border-border bg-card shadow-card">
                     <EmptyState
                         icon={<PiggyBank size={30} />}
                         title="No budgets yet"
@@ -138,9 +138,9 @@ const Budgets = () => {
             ) : (
                 <>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-income" /> Under 70%</span>
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-500" /> 70–100%</span>
-                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-expense" /> Over budget</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-budget-ok" /> Under 75%</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-budget-near" /> 75–100%</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-budget-over" /> Over budget</span>
                     </div>
                     <ul className="grid gap-3 lg:grid-cols-2">
                         {rows.map((r) => (

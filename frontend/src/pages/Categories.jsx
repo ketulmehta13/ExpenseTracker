@@ -11,13 +11,13 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import ConfirmModal from '../components/ConfirmModal';
 import CategoryIcon from '../components/CategoryIcon';
-import { categoryColor } from '../lib/categoryColors';
+import { categoryColor } from '../lib/categories';
 import { usePlan } from '../context/PlanContext';
 
-/* ── 10 clearly different color swatches (brand blue #1a73e8 first) ── */
+/* ── Swatches for a custom category colour: the brand indigo, then the theme's category hues ── */
 const PRESET_COLORS = [
-    '#1a73e8', '#0d9488', '#0284c7', '#4f46e5', '#7c3aed',
-    '#db2777', '#dc2626', '#ea580c', '#d97706', '#65a30d',
+    '#4353ff', '#ea580c', '#0284c7', '#9333ea', '#ca8a04',
+    '#db2777', '#0d9488', '#2563eb', '#16a34a', '#64748b',
 ];
 
 /* ── Category Form Modal ── */
@@ -69,8 +69,8 @@ const CategoryFormModal = ({ isOpen, onClose, onSave, category }) => {
     // Modals are portaled to <body> so the overlay always covers the whole viewport
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" aria-modal="true">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="absolute inset-0 bg-scrim backdrop-blur-sm" onClick={onClose} />
+            <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-floating animate-in fade-in zoom-in-95 duration-200">
                 <div className="p-5">
                     <h2 className="font-semibold text-foreground text-lg mb-4">
                         {isEdit ? 'Edit Category' : 'New Category'}
@@ -159,8 +159,8 @@ const ReassignModal = ({ isOpen, onClose, onConfirm, categories, deletingCategor
 
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" aria-modal="true">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-2xl animate-in fade-in zoom-in-95 duration-200 p-5">
+            <div className="absolute inset-0 bg-scrim backdrop-blur-sm" onClick={onClose} />
+            <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-floating animate-in fade-in zoom-in-95 duration-200 p-5">
                 <div className="flex items-center gap-3 mb-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-expense/10 text-expense">
                         <ArrowRightLeft size={18} />
@@ -330,7 +330,7 @@ const Categories = () => {
             {loading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {Array.from({ length: 8 }).map((_, i) => (
-                        <div key={i} className="rounded-2xl border border-border bg-card p-4 space-y-3">
+                        <div key={i} className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
                             <div className="flex items-center gap-3">
                                 <Skeleton className="h-10 w-10 rounded-xl" />
                                 <Skeleton className="h-4 w-24" />

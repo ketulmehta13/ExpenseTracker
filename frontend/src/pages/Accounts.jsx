@@ -68,7 +68,7 @@ const Accounts = () => {
             />
 
             {loading ? <ListSkeleton /> : isSetupNeeded(error) ? <SetupNeeded feature="Accounts" /> : error ? <LoadError onRetry={reload} /> : accounts.length === 0 ? (
-                <div className="rounded-2xl border border-border bg-card">
+                <div className="rounded-2xl border border-border bg-card shadow-card">
                     <EmptyState
                         icon={<Wallet size={30} />}
                         title="No accounts yet"
@@ -83,7 +83,7 @@ const Accounts = () => {
                         const Icon = KIND_ICON[a.kind] || Wallet;
                         const balance = Number(a.balance);
                         return (
-                            <li key={a.id} className="rounded-2xl border border-border bg-card p-4">
+                            <li key={a.id} className="rounded-2xl border border-border bg-card shadow-card p-4">
                                 <div className="flex items-start gap-3">
                                     <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                         <Icon size={18} />
@@ -99,7 +99,7 @@ const Accounts = () => {
                                         <IconButton label={`Delete ${a.name}`} onClick={() => setDeleting(a)} tone="danger"><Trash2 size={15} /></IconButton>
                                     </div>
                                 </div>
-                                <p className={`mt-3 font-display text-2xl font-bold ${balance < 0 ? 'text-expense' : 'text-foreground'}`}>{signed(balance)}</p>
+                                <p className={`mt-3 amount text-2xl font-bold ${balance < 0 ? 'text-expense' : 'text-foreground'}`}>{signed(balance)}</p>
                                 <p className="text-xs text-muted-foreground">Opening balance {signed(Number(a.opening_balance))}</p>
                             </li>
                         );

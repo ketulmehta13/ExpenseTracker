@@ -33,8 +33,8 @@ const BulkCategorySheet = ({ isOpen, count, categories, onClose, onApply }) => {
 
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="bulk-category-title">
-            <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-            <div className="relative z-10 w-full rounded-t-2xl border border-border bg-card p-5 shadow-2xl animate-in slide-in-from-bottom-4 duration-200 sm:max-w-sm sm:rounded-2xl sm:zoom-in-95">
+            <div className="absolute inset-0 bg-scrim" onClick={onClose} />
+            <div className="relative z-10 w-full rounded-t-2xl border border-border bg-card p-5 shadow-floating animate-in slide-in-from-bottom-4 duration-200 sm:max-w-sm sm:rounded-2xl sm:zoom-in-95">
                 <div className="mb-4 flex items-start justify-between gap-3">
                     <div>
                         <h2 id="bulk-category-title" className="text-base font-semibold text-foreground">Change category</h2>

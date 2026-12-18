@@ -7,14 +7,14 @@ import { parseDate, toISODate } from './dates';
  */
 export const budgetStatus = (spent, limit) => {
     const pct = limit > 0 ? (spent / limit) * 100 : 0;
-    const tone = pct > 100 ? 'over' : pct >= 70 ? 'near' : 'ok';
+    const tone = pct > 100 ? 'over' : pct >= 75 ? 'near' : 'ok';
     return { pct, tone, left: limit - spent };
 };
 
 export const BUDGET_TONE = {
-    ok: { bar: 'bg-income', text: 'text-income', label: 'On track' },
-    near: { bar: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400', label: 'Near the limit' },
-    over: { bar: 'bg-expense', text: 'text-expense', label: 'Over budget' },
+    ok: { bar: 'bg-budget-ok', text: 'text-budget-ok', label: 'On track' },
+    near: { bar: 'bg-budget-near', text: 'text-budget-near', label: 'Near the limit' },
+    over: { bar: 'bg-budget-over', text: 'text-budget-over', label: 'Over budget' },
 };
 
 /**

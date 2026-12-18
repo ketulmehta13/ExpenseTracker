@@ -35,12 +35,12 @@ const Sheet = ({ isOpen, title, description, onClose, onSubmit, submitLabel = 'S
 
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-            <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+            <div className="absolute inset-0 bg-scrim" onClick={onClose} />
             <form
                 ref={panelRef}
                 noValidate
                 onSubmit={(e) => { e.preventDefault(); onSubmit(); }}
-                className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-4 duration-200 sm:max-w-md sm:rounded-2xl sm:zoom-in-95"
+                className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-floating animate-in slide-in-from-bottom-4 duration-200 sm:max-w-md sm:rounded-2xl sm:zoom-in-95"
             >
                 <div className="mb-4 flex items-start justify-between gap-3">
                     <div>

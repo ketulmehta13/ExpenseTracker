@@ -62,7 +62,7 @@ const ResetPassword = () => {
         }`;
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <div className="min-h-screen flex items-center justify-center px-4">
             <div className="w-full max-w-sm">
                 {/* Logo */}
                 <div className="mb-8 flex flex-col items-center">

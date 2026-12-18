@@ -311,12 +311,12 @@ const TransactionModal = ({
         >
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                className="absolute inset-0 bg-scrim backdrop-blur-sm"
                 onClick={onClose}
             />
 
             {/* Modal panel */}
-            <div className="relative z-10 w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-card border-t sm:border border-border shadow-2xl animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300">
+            <div className="relative z-10 w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-card border-t sm:border border-border shadow-floating animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300">
 
                 {/* Type toggle header */}
                 <div className={`px-5 pt-5 pb-3 ${isIncome ? 'bg-income/10' : 'bg-expense/10'}`}>

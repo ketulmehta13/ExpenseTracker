@@ -52,12 +52,12 @@ const ConfirmModal = ({
         >
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                className="absolute inset-0 bg-scrim backdrop-blur-sm"
                 onClick={onClose}
             />
 
             {/* Dialog */}
-            <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative z-10 w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-floating animate-in fade-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="flex items-start gap-3 p-5 pb-3">
                     <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${isDestructive ? 'bg-destructive/10 text-destructive' : 'bg-income/10 text-income'}`}>

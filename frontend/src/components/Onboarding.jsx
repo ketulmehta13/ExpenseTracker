@@ -144,8 +144,8 @@ const Onboarding = ({ onAdd }) => {
 
     return createPortal(
         <div className="fixed inset-0 z-[65] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-            <div className="absolute inset-0 bg-black/50" />
-            <div className="relative z-10 w-full rounded-t-2xl border border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-4 duration-200 sm:max-w-md sm:rounded-2xl">
+            <div className="absolute inset-0 bg-scrim" />
+            <div className="relative z-10 w-full rounded-t-2xl border border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-floating animate-in slide-in-from-bottom-4 duration-200 sm:max-w-md sm:rounded-2xl">
                 <div className="mb-3 flex items-center justify-between">
                     <p className="text-xs font-semibold text-primary">Step {step + 1} of 3</p>
                     <button type="button" onClick={finish} aria-label="Skip setup" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">

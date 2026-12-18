@@ -18,7 +18,7 @@ const cache = new Map();
 
 const STATUS = {
     on_track: { label: 'On track', className: 'bg-income/15 text-income' },
-    at_risk: { label: 'At risk', className: 'bg-amber-500/15 text-amber-600' },
+    at_risk: { label: 'At risk', className: 'bg-warning/15 text-warning' },
     over: { label: 'Over budget', className: 'bg-expense/15 text-expense' },
 };
 
@@ -38,7 +38,7 @@ const chanceOfGoingOver = (probability) => {
 };
 
 const Card = ({ icon: Icon, iconClass, title, aside, children }) => (
-    <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card shadow-card p-5">
         <div className="flex items-center justify-between gap-3 mb-3">
             <h3 className="font-semibold text-foreground flex items-center gap-2">
                 <Icon size={16} className={iconClass} />
@@ -70,7 +70,7 @@ const ForecastCard = ({ forecast }) => {
                 </span>
             )}
         >
-            <p className="text-2xl font-bold text-foreground tabular-nums">{formatCurrencyWhole(projected)}</p>
+            <p className="amount text-2xl font-bold text-foreground tabular-nums">{formatCurrencyWhole(projected)}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
                 Likely {formatCurrencyWhole(low)} – {formatCurrencyWhole(high)} · {formatCurrencyWhole(spent)} spent so far
             </p>
@@ -98,7 +98,7 @@ const RecurringCard = ({ payments, total }) => (
         icon={Repeat}
         iconClass="text-primary"
         title="Subscriptions & bills"
-        aside={<span className="text-xs text-muted-foreground tabular-nums">{formatCurrencyWhole(total)}/mo</span>}
+        aside={<span className="amount text-xs text-muted-foreground tabular-nums">{formatCurrencyWhole(total)}/mo</span>}
     >
         <ul className="space-y-2.5">
             {payments.slice(0, 5).map((p) => (
@@ -109,7 +109,7 @@ const RecurringCard = ({ payments, total }) => (
                             {PERIOD_LABEL[p.period] ?? p.period} · next {formatDate(p.next_date, 'short')}
                         </p>
                     </div>
-                    <span className="font-semibold text-foreground tabular-nums flex-shrink-0">{formatCurrency(p.amount)}</span>
+                    <span className="amount font-semibold text-foreground tabular-nums flex-shrink-0">{formatCurrency(p.amount)}</span>
                 </li>
             ))}
         </ul>
@@ -124,7 +124,7 @@ const UnusualCard = ({ payments }) => (
                 <li key={p.transaction_id} className="text-sm">
                     <div className="flex items-center justify-between gap-3">
                         <p className="font-medium text-foreground truncate">{p.title}</p>
-                        <span className="font-semibold text-expense tabular-nums flex-shrink-0">{formatCurrency(p.amount)}</span>
+                        <span className="amount font-semibold text-expense tabular-nums flex-shrink-0">{formatCurrency(p.amount)}</span>
                     </div>
                     <p className="text-xs text-muted-foreground">
                         {formatDate(p.date, 'short')} · {p.ratio}× your usual top payment{' '}
@@ -138,7 +138,7 @@ const UnusualCard = ({ payments }) => (
 );
 
 const Summary = ({ summary }) => (
-    <div className="rounded-2xl border border-border bg-card px-5 py-4">
+    <div className="rounded-2xl border border-border bg-card shadow-card px-5 py-4">
         <p className="text-sm text-foreground leading-relaxed">{summary.text}</p>
         {summary.source === 'llm' && (
             <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground">

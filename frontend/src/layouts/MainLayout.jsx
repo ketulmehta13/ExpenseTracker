@@ -19,8 +19,6 @@ import {
     Target,
     Wallet,
     Search,
-    Moon,
-    Sun,
     ScanLine,
 } from 'lucide-react';
 import logoIcon from '../assets/logo-icon.webp';
@@ -36,9 +34,10 @@ import { ML_ENABLED } from '../lib/features';
 import { wakeMlService } from '../services/mlService';
 import { runDueRules } from '../services/planning';
 import { getProfile } from '../services/api';
-import { toggleTheme, useTheme } from '../lib/theme';
+
 import { openReceiptScanner } from '../lib/receipts';
 import CommandPalette from '../components/CommandPalette';
+import ThemeToggle from '../components/ThemeToggle';
 import Onboarding from '../components/Onboarding';
 
 const navGroups = [
@@ -97,7 +96,6 @@ const MainLayout = () => {
     // Add any recurring transactions that came due since the last visit (idempotent on the server;
     // silently skipped until the planning migration has run)
     useEffect(() => { runDueRules().catch(() => {}); }, []);
-    const theme = useTheme();
     const dropdownRef = useRef(null);
     const triggerRef = useRef(null);
 
@@ -121,7 +119,7 @@ const MainLayout = () => {
         },
     });
 
-    // The profile's first name wins over the sign-up username; older accounts only have it there
+    // The profile's first name (the Settings page's source of truth) wins over the sign-in metadata
     const [profileName, setProfileName] = useState('');
     const userId = user?.id;
     useEffect(() => {
@@ -130,7 +128,9 @@ const MainLayout = () => {
         getProfile(userId)
             .then((p) => { if (alive) setProfileName(p?.first_name?.trim() || ''); })
             .catch(() => {/* fall back to the auth metadata */});
-        return () => { alive = false; };
+        const onUpdated = (e) => setProfileName(e.detail?.first_name?.trim() || '');
+        window.addEventListener('profile-updated', onUpdated);
+        return () => { alive = false; window.removeEventListener('profile-updated', onUpdated); };
     }, [userId]);
 
     // Close dropdown on Escape key
@@ -175,8 +175,8 @@ const MainLayout = () => {
     }, []);
 
     const displayName =
-        user?.user_metadata?.first_name ||
         profileName ||
+        user?.user_metadata?.first_name ||
         user?.user_metadata?.username ||
         user?.email?.split('@')[0] ||
         'User';
@@ -184,7 +184,7 @@ const MainLayout = () => {
     const initials = displayName.slice(0, 2).toUpperCase();
 
     return (
-        <div className="flex h-screen w-full bg-background text-foreground">
+        <div className="flex h-screen w-full text-foreground">
             {/* ───── MOBILE OVERLAY ───── */}
             {sidebarOpen && (
                 <div
@@ -285,7 +285,7 @@ const MainLayout = () => {
             {/* ───── MAIN CONTENT WRAPPER ───── */}
             <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
                 {/* Header Top Bar — NO overflow:hidden, NO backdrop-filter (prevents dropdown clipping) */}
-                <header className="flex h-16 flex-shrink-0 items-center gap-3 px-4 lg:px-8 border-b border-border bg-card">
+                <header className="flex h-16 flex-shrink-0 items-center gap-3 px-4 lg:px-8 border-b border-border bg-[var(--surface)] backdrop-blur-md">
                     {/* Hamburger (mobile) */}
                     <button
                         className="lg:hidden flex items-center justify-center h-9 w-9 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors border border-border"
@@ -315,15 +315,7 @@ const MainLayout = () => {
                         <Search size={16} />
                         <span className="hidden lg:inline">Search or jump to…</span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={toggleTheme}
-                        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                        title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-                        className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                    >
-                        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-                    </button>
+                    <ThemeToggle />
                     {/* Desktop quick actions: scan a bill (when the ML service is set up) and add */}
                     {ML_ENABLED && (
                         <button
@@ -381,7 +373,7 @@ const MainLayout = () => {
                         {userMenuOpen && (
                             <div
                                 ref={dropdownRef}
-                                className="absolute right-0 top-[calc(100%+8px)] z-[9999] w-56 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden"
+                                className="absolute right-0 top-[calc(100%+8px)] z-[9999] w-56 rounded-2xl bg-card border border-border shadow-floating overflow-hidden"
                                 style={{ isolation: 'isolate' }}
                             >
                                 {/* User info */}
@@ -415,7 +407,7 @@ const MainLayout = () => {
                                             onClick={() => setUserMenuOpen(false)}
                                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
                                         >
-                                            <Crown size={16} className="text-amber-500 flex-shrink-0" />
+                                            <Crown size={16} className="text-warning flex-shrink-0" />
                                             Manage Subscription
                                         </Link>
                                     )}

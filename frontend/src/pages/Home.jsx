@@ -7,8 +7,8 @@ import {
 import logoIcon from '../assets/logo-icon.webp';
 import { useAuth } from '../context/AuthContext';
 import CategoryIcon from '../components/CategoryIcon';
+import ThemeToggle from '../components/ThemeToggle';
 import dashboardPreview from '../assets/dashboard-preview.jpg';
-import { useTheme } from '../lib/theme';
 
 /* The sentence the demo shows, and what Quick Add makes of it */
 const EXAMPLES = [
@@ -25,7 +25,7 @@ const QuickAddDemo = () => {
     ];
 
     return (
-        <div aria-hidden="true" className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-2.5 text-left shadow-[0_1px_3px_rgba(31,31,31,0.06)] sm:p-3">
+        <div aria-hidden="true" className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-2.5 text-left shadow-card sm:p-3">
             <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary-light/50 px-4 py-3.5">
                 <Zap size={18} className="flex-shrink-0 text-primary" />
                 <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground sm:text-base">{example.text}</p>
@@ -103,7 +103,7 @@ const FEATURES = [
     {
         icon: PiggyBank,
         title: 'Budgets that warn you early',
-        desc: 'Monthly limits per category turn amber at 70% and red when you cross them. Bills due this week show up first.',
+        desc: 'Monthly limits per category turn amber at 75% and red when you cross them. Bills due this week show up first.',
         Visual: InsightsVisual,
     },
     {
@@ -134,20 +134,13 @@ const SectionTitle = ({ eyebrow, title, subtitle }) => (
     </div>
 );
 
-// A fine grid of tiny blue dots behind the whole page: still, no animation
-const DOTS = (alpha) => ({
-    backgroundImage: `radial-gradient(rgba(66, 133, 244, ${alpha}) 1px, transparent 1.2px)`,
-    backgroundSize: '22px 22px',
-});
-
 const Home = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
-    const dark = useTheme() === 'dark';
     const start = () => navigate(user ? '/dashboard' : '/register');
 
     return (
-        <div className="min-h-screen w-full bg-background font-sans text-foreground" style={DOTS(dark ? 0.22 : 0.18)}>
+        <div className="min-h-screen w-full font-sans text-foreground">
             {/* Header */}
             <header className="sticky top-0 z-50 border-b border-border bg-background">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
@@ -158,6 +151,7 @@ const Home = () => {
                     <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
                         <a href="#features" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">Features</a>
                         <a href="#how" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">How it works</a>
+                        <ThemeToggle />
                         {user ? (
                             <button
                                 onClick={() => navigate('/dashboard')}
@@ -219,7 +213,7 @@ const Home = () => {
                         </div>
 
                         {/* The real dashboard, in a browser frame */}
-                        <div className="mx-auto mt-14 max-w-5xl rounded-2xl border border-border bg-card p-1.5 shadow-[0_30px_80px_-30px_rgba(26,115,232,0.35)] sm:p-2">
+                        <div className="mx-auto mt-14 max-w-5xl rounded-2xl border border-border bg-card p-1.5 shadow-floating sm:p-2">
                             <div className="flex items-center gap-1.5 px-2.5 pb-2 pt-1" aria-hidden="true">
                                 <span className="h-2.5 w-2.5 rounded-full bg-border" />
                                 <span className="h-2.5 w-2.5 rounded-full bg-border" />
@@ -243,7 +237,7 @@ const Home = () => {
                     <SectionTitle eyebrow="Features" title="Less typing. More knowing." subtitle="Everything you need to understand your spending, and nothing you don't." />
                     <div className="mt-12 grid gap-4 lg:grid-cols-3">
                         {FEATURES.map(({ icon: Icon, title, desc, Visual }) => (
-                            <div key={title} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+                            <div key={title} className="flex flex-col rounded-2xl border border-border bg-card shadow-card p-6">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                         <Icon size={17} />
@@ -265,7 +259,7 @@ const Home = () => {
                         <SectionTitle eyebrow="How it works" title="Three steps, then it runs itself" />
                         <ol className="mt-12 grid gap-6 md:grid-cols-3">
                             {STEPS.map(({ icon: Icon, title, desc }, i) => (
-                                <li key={title} className="rounded-2xl border border-border bg-card p-6">
+                                <li key={title} className="rounded-2xl border border-border bg-card shadow-card p-6">
                                     <div className="flex items-center gap-3">
                                         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
                                         <Icon size={18} className="text-primary" aria-hidden="true" />
@@ -287,7 +281,7 @@ const Home = () => {
                     <SectionTitle eyebrow="Privacy" title="Your money is nobody else's business" />
                     <div className="mt-12 grid gap-4 md:grid-cols-3">
                         {PRIVACY.map(([Icon, title, desc]) => (
-                            <div key={title} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
+                            <div key={title} className="flex items-start gap-3 rounded-2xl border border-border bg-card shadow-card p-5">
                                 <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                                     <Icon size={18} />
                                 </span>

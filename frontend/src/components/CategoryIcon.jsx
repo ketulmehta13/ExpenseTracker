@@ -4,7 +4,7 @@ import {
     House, Landmark, Laptop, PawPrint, PiggyBank, Plane, Receipt, Repeat, ShieldCheck, ShoppingBag,
     ShoppingBasket, Smartphone, Sparkles, Tag, TrendingUp, UtensilsCrossed, Wallet, Wrench, Zap,
 } from 'lucide-react';
-import { categoryColor } from '../lib/categoryColors';
+import { categoryColor } from '../lib/categories';
 
 /**
  * The icon for a category, picked from its name: users only type "Groceries" or "Gym" and get
@@ -50,7 +50,7 @@ const iconForCategory = (name = '') => {
 const CategoryIcon = ({ name, color = categoryColor(name), className = 'h-10 w-10 rounded-xl', size = 20 }) => (
     <div
         className={`flex flex-shrink-0 items-center justify-center ${className}`}
-        style={{ background: `${color}1f`, color }}
+        style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, color }}
         aria-hidden="true"
     >
         {/* One of the module-level icons above, chosen by name: nothing is created per render */}

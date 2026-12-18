@@ -86,7 +86,7 @@ const QuickAdd = ({ onParsed }) => {
     };
 
     return (
-        <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
             {/* Header */}
             <div className="flex items-center gap-2.5 px-4 py-3 border-b border-border bg-gradient-to-r from-primary/5 to-transparent">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">

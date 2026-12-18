@@ -23,7 +23,7 @@ const dueLabel = (iso, today) => {
 };
 
 const CardShell = ({ icon: Icon, title, subtitle, to, linkLabel, children }) => (
-    <section className="flex flex-col rounded-2xl border border-border bg-card p-5">
+    <section className="flex flex-col rounded-2xl border border-border bg-card shadow-card p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -110,7 +110,7 @@ const PlanningCards = ({ transactions }) => {
                             <li key={b.id}>
                                 <div className="flex items-baseline justify-between gap-2 text-sm">
                                     <span className="truncate text-foreground">{b.name}</span>
-                                    <span className={`flex-shrink-0 text-xs font-semibold ${BUDGET_TONE[b.tone].text}`}>
+                                    <span className={`amount flex-shrink-0 text-xs font-semibold ${BUDGET_TONE[b.tone].text}`}>
                                         {formatCurrencyWhole(b.spent)} / {formatCurrencyWhole(b.limit)}
                                     </span>
                                 </div>
@@ -142,7 +142,7 @@ const PlanningCards = ({ transactions }) => {
                                     <p className="truncate font-medium text-foreground">{r.title}</p>
                                     <p className="text-xs text-muted-foreground">{dueLabel(r.next_date, today)}</p>
                                 </div>
-                                <span className="flex-shrink-0 font-semibold text-expense">−{formatCurrencyWhole(r.amount)}</span>
+                                <span className="amount flex-shrink-0 font-semibold text-expense">−{formatCurrencyWhole(r.amount)}</span>
                             </li>
                         ))}
                     </ul>

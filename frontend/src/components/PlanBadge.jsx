@@ -16,7 +16,7 @@ export const PlanBadge = ({ className = '', showUpgradeButton = false, onUpgrade
 
     if (isTrialing) {
         return (
-            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 ${className}`}>
+            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning border border-warning/25 ${className}`}>
                 <Sparkles size={12} />
                 Pro Trial
             </span>

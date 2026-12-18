@@ -1,213 +1,208 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Roboto:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @plugin "tailwindcss-animate";
 
-/* Dark mode follows the .dark class on <html> (set by lib/theme.js), not the OS alone */
+/* Dark mode follows the .dark class on <html> (set by lib/theme.js and index.html before first paint) */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   DESIGN TOKENS: a clean, Google-style theme (white surfaces, blue
-   accent, thin borders, 8px corners). Bricolage Grotesque for headings,
-   Roboto for everything else.
+   ARCHLY THEME: calm developer-tool look, indigo brand, dot-grid
+   canvas, hairline borders. Inter for text, JetBrains Mono for money.
    ============================================================ */
-@theme {
-  /* Typography */
-  --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 
-  /* Semantic color tokens */
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
+/* ───────── Light theme ───────── */
+:root {
+  --background: #f8f9fb;   --foreground: #0f172a;
+  --card: #ffffff;         --card-foreground: #0f172a;
+  --muted: #f1f5f9;        --muted-foreground: #64748b;
+  --border: #e2e8f0;       --input: #cbd5e1;
+  --ring: #4f5bff;
+  --primary: #4353ff;      --primary-foreground: #ffffff;
+  --accent: #eef0ff;
+  --destructive: #dc2626;  --destructive-foreground: #ffffff;
 
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --success: #16a34a;  --danger: #dc2626;  --warning: #d97706;
 
-  --color-surface: hsl(var(--surface));
-  --color-surface-muted: hsl(var(--surface-muted));
+  /* Money */
+  --income: #16a34a;        --income-bg: #ecfdf3;
+  --expense: #dc2626;       --expense-bg: #fef2f2;
+  --balance: #4353ff;       --balance-bg: #eef0ff;
+  --savings: #0d9488;       --savings-bg: #f0fdfa;
 
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
+  /* Budget progress: under 75% / 75–100% / over 100% */
+  --budget-ok: #16a34a;  --budget-near: #d97706;  --budget-over: #dc2626;
+  --budget-track: #e2e8f0;
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-primary-hover: hsl(var(--primary-hover));
-  --color-primary-dark: hsl(var(--primary-dark));
-  --color-primary-light: hsl(var(--primary-light));
+  /* Category colours (charts, chips) */
+  --cat-food: #ea580c;      --cat-transport: #0284c7;
+  --cat-shopping: #9333ea;  --cat-bills: #ca8a04;
+  --cat-health: #db2777;    --cat-entertainment: #0d9488;
+  --cat-education: #2563eb; --cat-other: #64748b;
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  /* Surfaces */
+  --canvas-dot: #d3d8e3;
+  --surface: rgb(255 255 255 / 0.86);
+  --shadow-surface: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.05);
+  --shadow-float: 0 12px 32px -8px rgb(15 23 42 / 0.16), 0 2px 6px rgb(15 23 42 / 0.06);
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-
-  /* Income & Expense Tokens */
-  --color-income: hsl(var(--income));
-  --color-income-foreground: hsl(var(--income-foreground));
-  --color-income-muted: hsl(var(--income-muted));
-
-  --color-expense: hsl(var(--expense));
-  --color-expense-foreground: hsl(var(--expense-foreground));
-  --color-expense-muted: hsl(var(--expense-muted));
-
-  /* Sidebar Tokens */
-  --color-sidebar: hsl(var(--sidebar));
-  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-active: hsl(var(--sidebar-active));
-  --color-sidebar-active-bg: hsl(var(--sidebar-active-bg));
-
-  /* Text helpers */
-  --color-text-primary: hsl(var(--text-primary));
-  --color-text-secondary: hsl(var(--text-secondary));
-
-  /* Radius scale - Original highly rounded 1.5rem radius */
-  /* Crisp corners: buttons and inputs 8px, cards 12px, large panels 16px */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 12px;
-  --radius-3xl: 16px;
+  /* Aliases for names the app already uses */
+  --scrim: rgb(15 23 42 / 0.45);
+  --primary-hover: #3342ee;
+  --primary-strong: #2f3bd6;
+  --accent-foreground: #2f3bd6;
 }
 
-/* ============================================================
-   CSS VARIABLES (HSL channels, used as hsl(var(--name)))
-   ============================================================ */
-@layer base {
-  :root {
-    --background: 210 50% 98%;        /* #f9fbfd cool near-white */
-    --foreground: 0 0% 12%;           /* #1f1f1f */
-    --card: 0 0% 100%;                /* white surfaces */
-    --card-foreground: 0 0% 12%;
-    --surface: 0 0% 100%;
-    --surface-muted: 210 50% 98%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 12%;
-    --primary: 214 82% 51%;           /* #1a73e8 blue */
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 214 79% 45%;     /* #1765cc */
-    --primary-dark: 217 76% 37%;      /* #174ea6 */
-    --primary-light: 218 92% 95%;     /* #e8f0fe soft blue tint */
-    --secondary: 218 92% 95%;         /* #e8f0fe */
-    --secondary-foreground: 217 76% 37%;
-    --muted: 200 12% 95%;             /* #f1f3f4 */
-    --muted-foreground: 213 5% 39%;   /* #5f6368 */
-    --accent: 218 92% 95%;
-    --accent-foreground: 217 76% 37%;
-    --destructive: 4 71% 50%;         /* #d93025 */
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 9% 87%;             /* #dadce0 thin grey borders */
-    --input: 220 9% 87%;
-    --ring: 214 82% 51%;
+/* ───────── Dark theme ───────── */
+.dark {
+  --background: #0a0c10;   --foreground: #e6e8ee;
+  --card: #12151c;         --card-foreground: #e6e8ee;
+  --muted: #1a1e28;        --muted-foreground: #8b93a7;
+  --border: #252a37;       --input: #323849;
+  --ring: #7b88ff;
+  --primary: #6f7cff;      --primary-foreground: #0b0d12;
+  --accent: #1c2140;
+  --destructive: #f05252;  --destructive-foreground: #0b0d12;
 
-    /* Income stays green and expenses red: the colours carry meaning */
-    --income: 137 69% 30%;            /* #188038 */
-    --income-foreground: 0 0% 100%;
-    --income-muted: 137 46% 93%;      /* #e6f4ea */
+  --success: #22c55e;  --danger: #f05252;  --warning: #f59e0b;
 
-    --expense: 4 71% 50%;             /* #d93025 */
-    --expense-foreground: 0 0% 100%;
-    --expense-muted: 6 78% 95%;       /* #fce8e6 */
+  --income: #22c55e;        --income-bg: rgb(34 197 94 / 0.12);
+  --expense: #f05252;       --expense-bg: rgb(240 82 82 / 0.12);
+  --balance: #6f7cff;       --balance-bg: #1c2140;
+  --savings: #2dd4bf;       --savings-bg: rgb(45 212 191 / 0.12);
 
-    /* Sidebar */
-    --sidebar: 0 0% 100%;
-    --sidebar-foreground: 0 0% 12%;
-    --sidebar-border: 220 9% 87%;
-    --sidebar-active: 217 76% 37%;
-    --sidebar-active-bg: 218 92% 95%;
+  --budget-ok: #22c55e;  --budget-near: #f59e0b;  --budget-over: #f05252;
+  --budget-track: #252a37;
 
-    /* Text */
-    --text-primary: 0 0% 12%;
-    --text-secondary: 213 5% 39%;
+  --cat-food: #fb923c;      --cat-transport: #38bdf8;
+  --cat-shopping: #c084fc;  --cat-bills: #facc15;
+  --cat-health: #f472b6;    --cat-entertainment: #2dd4bf;
+  --cat-education: #60a5fa; --cat-other: #94a3b8;
 
-    --radius: 8px;
-  }
+  --canvas-dot: #1b202b;
+  --surface: rgb(18 21 28 / 0.8);
+  --shadow-surface: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 16px 40px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
 
-  /* Dark theme: deep blue-grey surfaces, the same blue accent, softer borders */
-  .dark {
-    --background: 220 20% 8%;
-    --foreground: 210 20% 94%;
-    --card: 220 18% 12%;
-    --card-foreground: 210 20% 94%;
-    --surface: 220 18% 12%;
-    --surface-muted: 220 18% 10%;
-    --popover: 220 18% 13%;
-    --popover-foreground: 210 20% 94%;
-    --primary: 214 90% 62%;
-    --primary-foreground: 220 30% 8%;
-    --primary-hover: 214 90% 68%;
-    --primary-dark: 214 90% 72%;
-    --primary-light: 214 50% 20%;
-    --secondary: 214 40% 20%;
-    --secondary-foreground: 214 90% 80%;
-    --muted: 220 14% 18%;
-    --muted-foreground: 215 12% 66%;
-    --accent: 214 40% 20%;
-    --accent-foreground: 214 90% 80%;
-    --destructive: 4 80% 62%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 22%;
-    --input: 220 13% 24%;
-    --ring: 214 90% 62%;
-    --income: 142 55% 52%;
-    --income-foreground: 220 30% 8%;
-    --income-muted: 142 30% 16%;
-    --expense: 4 80% 64%;
-    --expense-foreground: 220 30% 8%;
-    --expense-muted: 4 40% 18%;
-    --sidebar: 220 18% 12%;
-    --sidebar-foreground: 210 20% 94%;
-    --sidebar-border: 220 13% 22%;
-    --sidebar-active: 214 90% 72%;
-    --sidebar-active-bg: 214 40% 20%;
-    --text-primary: 210 20% 94%;
-    --text-secondary: 215 12% 66%;
-  }
+  --scrim: rgb(0 0 0 / 0.6);
+  --primary-hover: #8a95ff;
+  --primary-strong: #a5adff;
+  --accent-foreground: #b4bbff;
 }
 
+/* ───────── Map tokens into Tailwind (bg-primary, text-income, bg-cat-food …) ───────── */
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-/* ============================================================
-   GLOBAL BASE STYLES
-   ============================================================ */
+  --color-background: var(--background);   --color-foreground: var(--foreground);
+  --color-card: var(--card);               --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);             --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);           --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);         --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);           --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive); --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);         --color-danger: var(--danger);   --color-warning: var(--warning);
+
+  --color-income: var(--income);     --color-income-bg: var(--income-bg);
+  --color-expense: var(--expense);   --color-expense-bg: var(--expense-bg);
+  --color-balance: var(--balance);   --color-balance-bg: var(--balance-bg);
+  --color-savings: var(--savings);   --color-savings-bg: var(--savings-bg);
+
+  --color-budget-ok: var(--budget-ok);   --color-budget-near: var(--budget-near);
+  --color-budget-over: var(--budget-over); --color-budget-track: var(--budget-track);
+
+  --color-cat-food: var(--cat-food);           --color-cat-transport: var(--cat-transport);
+  --color-cat-shopping: var(--cat-shopping);   --color-cat-bills: var(--cat-bills);
+  --color-cat-health: var(--cat-health);       --color-cat-entertainment: var(--cat-entertainment);
+  --color-cat-education: var(--cat-education); --color-cat-other: var(--cat-other);
+
+  /* Older names, kept so every screen picks up the new palette */
+  --color-surface: var(--card);            --color-surface-muted: var(--muted);
+  --color-popover: var(--card);            --color-popover-foreground: var(--card-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-dark: var(--primary-strong);
+  --color-primary-light: var(--accent);
+  --color-secondary: var(--accent);        --color-secondary-foreground: var(--accent-foreground);
+  --color-income-muted: var(--income-bg);  --color-income-foreground: var(--primary-foreground);
+  --color-expense-muted: var(--expense-bg); --color-expense-foreground: var(--primary-foreground);
+  --color-sidebar: var(--card);            --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-active: var(--primary);  --color-sidebar-active-bg: var(--accent);
+  --color-scrim: var(--scrim);
+  --color-text-primary: var(--foreground); --color-text-secondary: var(--muted-foreground);
+
+  /* Radius: 8px controls, 10px cards, 12px floating UI */
+  --radius-card: 10px;  --radius-float: 12px;  --radius-control: 8px;
+  --radius-sm: 4px;  --radius-md: 6px;  --radius-lg: 8px;  --radius-xl: 8px;
+  --radius-2xl: 10px;  --radius-3xl: 12px;
+
+  --shadow-card: var(--shadow-surface);
+  --shadow-floating: var(--shadow-float);
+}
+
+/* ───────── Base ───────── */
 @layer base {
-  * {
-    border-color: hsl(var(--border));
-  }
+  * { border-color: var(--border); }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
 
-  html {
-    color-scheme: light;
-  }
-
-  html.dark {
-    color-scheme: dark;
+  body {
+    background-color: var(--background);
+    background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-attachment: fixed;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Visible keyboard focus everywhere, never on mouse clicks */
-  :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-  }
-
-  body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "rlig" 1, "calt" 1;
-  }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
+
+/* 16px text in fields on phones, so iOS never zooms in on focus */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+}
+
+/* ───────── Surfaces ───────── */
+@utility surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-surface);
+  backdrop-filter: blur(12px);
+}
+@utility surface-float {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(16px);
+}
+
+/* ───────── Money helpers ───────── */
+@utility amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+@utility amount-income  { color: var(--income); }
+@utility amount-expense { color: var(--expense); }
+@utility amount-hero    { font-size: 32px; font-weight: 700; line-height: 1.1; }
+
+/* ───────── Motion ───────── */
+@keyframes theme-in-right { from { transform: translateX(16px); opacity: 0; } }
+@keyframes theme-in-up    { from { transform: translateY(8px);  opacity: 0; } }
+@utility animate-in-right { animation: theme-in-right 180ms ease-out; }
+@utility animate-in-up    { animation: theme-in-up 160ms ease-out; }
 
 /* ============================================================
    SCROLLBAR & UTILITY ANIMATIONS
@@ -222,12 +217,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
+  background: var(--border);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.4);
+  background: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
 }
 
 @keyframes fadeIn {

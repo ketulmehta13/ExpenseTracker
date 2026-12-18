@@ -11,14 +11,14 @@ import GoogleButton from '../components/auth/GoogleButton';
 
 const passwordStrength = (pwd) => {
     if (pwd.length < 6) return { score: 0, label: 'Too short', color: 'bg-destructive' };
-    if (pwd.length < 8) return { score: 1, label: 'Weak', color: 'bg-amber-500' };
+    if (pwd.length < 8) return { score: 1, label: 'Weak', color: 'bg-warning' };
     const hasUpper = /[A-Z]/.test(pwd);
     const hasNumber = /[0-9]/.test(pwd);
     const hasSpecial = /[^A-Za-z0-9]/.test(pwd);
     const score = 1 + (hasUpper ? 1 : 0) + (hasNumber ? 1 : 0) + (hasSpecial ? 1 : 0);
     if (score >= 4) return { score: 3, label: 'Strong', color: 'bg-primary' };
     if (score >= 3) return { score: 2, label: 'Fair', color: 'bg-primary/70' };
-    return { score: 1, label: 'Weak', color: 'bg-amber-500' };
+    return { score: 1, label: 'Weak', color: 'bg-warning' };
 };
 
 const Register = () => {

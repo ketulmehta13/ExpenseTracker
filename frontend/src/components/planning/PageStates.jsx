@@ -25,7 +25,7 @@ export const PageHeader = ({ title, subtitle, actionLabel, onAction }) => (
 export const ListSkeleton = ({ rows = 3 }) => (
     <div className="space-y-3" aria-busy="true" aria-label="Loading">
         {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className="rounded-2xl border border-border bg-card p-4">
+            <div key={i} className="rounded-2xl border border-border bg-card shadow-card p-4">
                 <div className="flex items-center gap-3">
                     <Skeleton className="h-10 w-10 rounded-xl" />
                     <div className="flex-1 space-y-2">
@@ -40,7 +40,7 @@ export const ListSkeleton = ({ rows = 3 }) => (
 
 /** Shown when the database has not had this feature's migration yet. */
 export const SetupNeeded = ({ feature }) => (
-    <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center">
+    <div className="rounded-2xl border border-border bg-card shadow-card px-6 py-12 text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <DatabaseZap size={26} />
         </div>
@@ -54,7 +54,7 @@ export const SetupNeeded = ({ feature }) => (
 
 /** A failed load, with one way out. */
 export const LoadError = ({ onRetry, message = "We couldn't load this. Check your connection and try again." }) => (
-    <div role="alert" className="rounded-2xl border border-border bg-card px-6 py-12 text-center">
+    <div role="alert" className="rounded-2xl border border-border bg-card shadow-card px-6 py-12 text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
             <AlertTriangle size={26} />
         </div>

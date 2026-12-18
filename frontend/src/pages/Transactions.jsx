@@ -21,7 +21,7 @@ import UnusualSpendingBadge from '../components/UnusualSpendingBadge';
 import CategoryIcon from '../components/CategoryIcon';
 import BulkActionBar from '../components/transactions/BulkActionBar';
 import BulkCategorySheet from '../components/transactions/BulkCategorySheet';
-import { categoryColor } from '../lib/categoryColors';
+import { categoryColor } from '../lib/categories';
 import { getInsights } from '../services/mlService';
 import { ML_ENABLED } from '../lib/features';
 import { PERIODS, periodRange, todayISODate } from '../lib/dates';
@@ -535,15 +535,15 @@ const Transactions = () => {
                     </div>
                     {matchingKeys && (
                         <p className="text-xs text-muted-foreground whitespace-nowrap">
-                            Spent <span className="font-semibold text-expense">{formatCurrency(totals.expense)}</span>
+                            Spent <span className="amount font-semibold text-expense">{formatCurrency(totals.expense)}</span>
                             <span className="mx-1.5">·</span>
-                            Earned <span className="font-semibold text-income">{formatCurrency(totals.income)}</span>
+                            Earned <span className="amount font-semibold text-income">{formatCurrency(totals.income)}</span>
                         </p>
                     )}
                 </div>
 
                 {showFilters && (
-                    <div className="rounded-2xl border border-border bg-card p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="rounded-2xl border border-border bg-card shadow-card p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
                         <div>
                             <label htmlFor="f-type" className="block text-xs font-medium text-muted-foreground mb-1">Type</label>
                             <select id="f-type" value={filters.type} onChange={(e) => update({ type: e.target.value })} className={selectClass}>
@@ -604,7 +604,7 @@ const Transactions = () => {
             {initialLoading ? (
                 <SkeletonTable rows={8} />
             ) : loadFailed && rows.length === 0 ? (
-                <div className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center" role="alert">
+                <div className="flex flex-col items-center rounded-2xl border border-border bg-card shadow-card px-6 py-14 text-center" role="alert">
                     <p className="text-base font-semibold text-foreground">Couldn't load your transactions</p>
                     <p className="mt-1 max-w-xs text-sm text-muted-foreground">Check your connection and try again.</p>
                     <button type="button" onClick={reload} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
@@ -633,7 +633,7 @@ const Transactions = () => {
                     )}
 
                     {/* Desktop table */}
-                    <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden">
+                    <div className="hidden md:block rounded-2xl border border-border bg-card shadow-card overflow-hidden">
                         <table className="w-full text-sm">
                             <thead className="border-b border-border bg-surface-muted">
                                 <tr>
@@ -697,7 +697,7 @@ const Transactions = () => {
                                                 {t.category_name ? (
                                                     <span
                                                         className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-                                                        style={{ background: `${categoryColor(t.category_name)}14`, color: categoryColor(t.category_name) }}
+                                                        style={{ background: `color-mix(in srgb, ${categoryColor(t.category_name)} 10%, transparent)`, color: categoryColor(t.category_name) }}
                                                     >
                                                         <span className="h-1.5 w-1.5 rounded-full" style={{ background: categoryColor(t.category_name) }} />
                                                         {t.category_name}
@@ -706,7 +706,7 @@ const Transactions = () => {
                                                     <span className="text-muted-foreground/40 text-xs">—</span>
                                                 )}
                                             </td>
-                                            <td className={`px-5 py-3.5 text-right font-bold tabular-nums ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
+                                            <td className={`amount px-5 py-3.5 text-right font-bold tabular-nums ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                                                 {t.type === 'INCOME' ? '+' : '−'}{formatCurrency(t.amount)}
                                             </td>
                                             <td className="px-5 py-3.5">
@@ -773,7 +773,7 @@ const Transactions = () => {
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-baseline justify-between gap-3">
                                             <p className="font-medium text-foreground text-sm truncate">{t.title}</p>
-                                            <span className={`text-sm font-bold flex-shrink-0 tabular-nums ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
+                                            <span className={`amount text-sm font-bold flex-shrink-0 tabular-nums ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                                                 {t.type === 'INCOME' ? '+' : '−'}{formatCurrency(t.amount)}
                                             </span>
                                         </div>

@@ -15,7 +15,7 @@ const BulkActionBar = ({ count, total, onChangeCategory, onExport, onDelete, onC
             <div
                 role="toolbar"
                 aria-label="Bulk actions"
-                className="pointer-events-auto w-full max-w-3xl rounded-2xl border border-border bg-card shadow-[0_12px_32px_-12px_rgba(31,31,31,0.35)] animate-in fade-in slide-in-from-bottom-4 duration-200"
+                className="pointer-events-auto w-full max-w-3xl rounded-2xl border border-border bg-card shadow-floating animate-in fade-in slide-in-from-bottom-4 duration-200"
             >
                 <div className="flex flex-col gap-2 p-2.5 sm:flex-row sm:items-center sm:gap-3 sm:pl-4">
                     <div className="flex items-center justify-between gap-3 sm:justify-start" aria-live="polite">
@@ -23,7 +23,7 @@ const BulkActionBar = ({ count, total, onChangeCategory, onExport, onDelete, onC
                             <span className="font-semibold">{count} selected</span>
                             <span className="mx-1.5 text-muted-foreground">·</span>
                             <span className="text-muted-foreground">Total </span>
-                            <span className="font-semibold tabular-nums">{formatCurrency(total)}</span>
+                            <span className="amount font-semibold tabular-nums">{formatCurrency(total)}</span>
                         </p>
                         <button type="button" onClick={onClear} aria-label="Clear selection" className={`${button} text-muted-foreground hover:bg-muted sm:hidden`}>
                             <X size={16} /> Clear

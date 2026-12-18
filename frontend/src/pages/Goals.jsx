@@ -45,7 +45,7 @@ const GoalCard = ({ goal, onAdd, onEdit, onDelete }) => {
     const plan = goalPlan(goal);
     const pct = target ? (saved / target) * 100 : 0;
     return (
-        <li className="flex flex-col rounded-2xl border border-border bg-card p-4">
+        <li className="flex flex-col rounded-2xl border border-border bg-card shadow-card p-4">
             <div className="flex items-start gap-4">
                 <ProgressRing pct={pct} label={`${goal.name}: ${Math.round(pct)}% saved`} />
                 <div className="min-w-0 flex-1">
@@ -53,7 +53,7 @@ const GoalCard = ({ goal, onAdd, onEdit, onDelete }) => {
                         <span className="mr-1.5" aria-hidden="true">{goal.emoji}</span>{goal.name}
                     </p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
-                        <span className="font-semibold text-foreground">{formatCurrencyWhole(saved)}</span> of {formatCurrencyWhole(target)}
+                        <span className="amount font-semibold text-foreground">{formatCurrencyWhole(saved)}</span> of {formatCurrencyWhole(target)}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                         {goal.deadline ? `By ${formatDate(goal.deadline)}` : 'No deadline'}
@@ -173,7 +173,7 @@ const Goals = () => {
             />
 
             {loading ? <ListSkeleton /> : isSetupNeeded(error) ? <SetupNeeded feature="Savings goals" /> : error ? <LoadError onRetry={reload} /> : goals.length === 0 ? (
-                <div className="rounded-2xl border border-border bg-card">
+                <div className="rounded-2xl border border-border bg-card shadow-card">
                     <EmptyState
                         icon={<Target size={30} />}
                         title="No goals yet"

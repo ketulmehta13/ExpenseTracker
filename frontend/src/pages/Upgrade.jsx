@@ -109,7 +109,7 @@ const Upgrade = () => {
                     email: user?.email || '',
                 },
                 theme: {
-                    color: '#0d3a35',
+                    color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(),
                 },
                 handler: function () {
                     // Payment authorized on frontend. Webhook is the actual source of truth for activation.
@@ -181,7 +181,7 @@ const Upgrade = () => {
                             }`}
                         >
                             <span>Annual Billing</span>
-                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded-full bg-income-bg text-income text-[10px] font-bold">
                                 Save 30%
                             </span>
                         </button>
@@ -193,7 +193,7 @@ const Upgrade = () => {
             {paymentStatus && (
                 <div className={`p-4 rounded-2xl border ${
                     paymentStatus.success
-                        ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-300'
+                        ? 'bg-income-bg border-income/25 text-income'
                         : 'bg-destructive/10 border-destructive/25 text-destructive'
                 } flex items-start gap-3`}>
                     <Sparkles size={18} className="flex-shrink-0 mt-0.5" />
@@ -273,7 +273,7 @@ const Upgrade = () => {
                 </div>
 
                 {/* Pro Plan Card */}
-                <div className="relative rounded-3xl border-2 border-primary bg-card p-6 sm:p-8 flex flex-col justify-between shadow-xl overflow-hidden">
+                <div className="relative rounded-3xl border-2 border-primary bg-card p-6 sm:p-8 flex flex-col justify-between shadow-floating overflow-hidden">
                     <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-4 py-1 rounded-bl-xl uppercase tracking-wider flex items-center gap-1">
                         <Crown size={11} />
                         Recommended
@@ -285,7 +285,7 @@ const Upgrade = () => {
                                 Pro Member
                             </span>
                             {isPro && (
-                                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                <span className="text-xs font-semibold text-income">
                                     Active ({isTrialing ? 'Trial' : plan})
                                 </span>
                             )}
@@ -400,21 +400,21 @@ const Upgrade = () => {
 
             {/* Security & FAQ Footer */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto pt-4 text-center">
-                <div className="flex flex-col items-center p-4 rounded-2xl border border-border bg-card">
+                <div className="flex flex-col items-center p-4 rounded-2xl border border-border bg-card shadow-card">
                     <Shield size={20} className="text-primary mb-2" />
                     <h4 className="text-xs font-bold text-foreground">Bank-Grade Security</h4>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
                         Payments handled directly by Razorpay (PCI-DSS Level 1 compliant).
                     </p>
                 </div>
-                <div className="flex flex-col items-center p-4 rounded-2xl border border-border bg-card">
+                <div className="flex flex-col items-center p-4 rounded-2xl border border-border bg-card shadow-card">
                     <Zap size={20} className="text-primary mb-2" />
                     <h4 className="text-xs font-bold text-foreground">7-Day Free Trial</h4>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
                         Test all Pro features with zero risk. Cancel anytime with 1 click.
                     </p>
                 </div>
-                <div className="flex flex-col items-center p-4 rounded-2xl border border-border bg-card">
+                <div className="flex flex-col items-center p-4 rounded-2xl border border-border bg-card shadow-card">
                     <HelpCircle size={20} className="text-primary mb-2" />
                     <h4 className="text-xs font-bold text-foreground">Cancel Anytime</h4>
                     <p className="text-[11px] text-muted-foreground mt-0.5">

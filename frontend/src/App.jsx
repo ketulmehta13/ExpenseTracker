@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { useTheme } from './lib/theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PlanProvider } from './context/PlanContext';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -33,7 +34,7 @@ const ProtectedRoute = ({ children }) => {
 
 function AppRoutes() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
@@ -70,15 +71,21 @@ function AppRoutes() {
 }
 
 function App() {
+    const theme = useTheme();
     return (
         <ErrorBoundary>
             {/* Mounted once at the root so toasts work on every page, including the auth pages */}
             <Toaster
                 position="top-right"
-                richColors
+                theme={theme}
                 toastOptions={{
                     classNames: {
-                        toast: 'bg-card border border-border text-foreground shadow-lg rounded-xl',
+                        toast: 'surface-float !bg-card !border-border !text-foreground animate-in-up',
+                        description: '!text-muted-foreground',
+                        success: '[&_[data-icon]]:text-success',
+                        error: '[&_[data-icon]]:text-danger',
+                        warning: '[&_[data-icon]]:text-warning',
+                        info: '[&_[data-icon]]:text-primary',
                     },
                 }}
             />

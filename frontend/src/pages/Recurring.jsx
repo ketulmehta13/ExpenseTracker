@@ -119,7 +119,7 @@ const Recurring = () => {
             />
 
             {loading ? <ListSkeleton /> : isSetupNeeded(error) ? <SetupNeeded feature="Recurring transactions" /> : error ? <LoadError onRetry={reload} /> : rules.length === 0 ? (
-                <div className="rounded-2xl border border-border bg-card">
+                <div className="rounded-2xl border border-border bg-card shadow-card">
                     <EmptyState
                         icon={<Repeat size={30} />}
                         title="No recurring transactions"
@@ -131,13 +131,13 @@ const Recurring = () => {
             ) : (
                 <ul className="space-y-3">
                     {rules.map((r) => (
-                        <li key={r.id} className={`rounded-2xl border border-border bg-card p-4 ${r.active ? '' : 'opacity-60'}`}>
+                        <li key={r.id} className={`rounded-2xl border border-border bg-card shadow-card p-4 ${r.active ? '' : 'opacity-60'}`}>
                             <div className="flex items-center gap-3">
                                 <CategoryIcon name={r.category_name || r.title} className="h-10 w-10 rounded-xl" size={18} />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-baseline justify-between gap-2">
                                         <p className="truncate text-sm font-semibold text-foreground">{r.title}</p>
-                                        <p className={`flex-shrink-0 text-sm font-bold ${r.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
+                                        <p className={`amount flex-shrink-0 text-sm font-bold ${r.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                                             {r.type === 'INCOME' ? '+' : '−'}{formatCurrency(r.amount)}
                                         </p>
                                     </div>

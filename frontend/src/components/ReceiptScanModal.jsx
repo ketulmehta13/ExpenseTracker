@@ -225,8 +225,8 @@ const ReceiptScanModal = ({ isOpen, onClose }) => {
             aria-modal="true"
             aria-labelledby="scan-title"
         >
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
-            <div className="relative z-10 w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-card border-t sm:border border-border shadow-2xl animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300">
+            <div className="absolute inset-0 bg-scrim backdrop-blur-sm" onClick={close} />
+            <div className="relative z-10 w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-card border-t sm:border border-border shadow-floating animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300">
                 <div className="flex items-center justify-between px-5 pt-5 pb-3 bg-primary/5">
                     <h2 id="scan-title" className="font-semibold text-foreground text-lg flex items-center gap-2">
                         <ScanLine size={18} className="text-primary" />
@@ -343,7 +343,7 @@ const ReceiptScanModal = ({ isOpen, onClose }) => {
                         {result.warnings.filter((key) => WARNINGS[key]).length > 0 && (
                             <ul className="space-y-1">
                                 {result.warnings.filter((key) => WARNINGS[key]).map((key) => (
-                                    <li key={key} className="flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-700">
+                                    <li key={key} className="flex items-start gap-2 rounded-xl bg-warning/10 px-3 py-2 text-xs text-warning">
                                         <AlertTriangle size={13} className="mt-0.5 flex-shrink-0" /> {WARNINGS[key]}
                                     </li>
                                 ))}
@@ -428,7 +428,7 @@ const ReceiptScanModal = ({ isOpen, onClose }) => {
                                         )}
                                     </div>
                                 ))}
-                                <p className={`text-xs ${mismatch ? 'text-amber-700 font-medium' : 'text-muted-foreground'}`}>
+                                <p className={`text-xs ${mismatch ? 'text-warning font-medium' : 'text-muted-foreground'}`}>
                                     Groups add up to {money(groupsSum)} of {money(totalValue)}
                                     {result.adjustment ? ` (tax, discounts and rounding of ${money(result.adjustment)} are spread across them)` : ''}.
                                 </p>

@@ -106,8 +106,8 @@ const CommandPalette = ({ onAdd, onScan }) => {
 
     return createPortal(
         <div className="fixed inset-0 z-[70] flex items-start justify-center p-3 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Command palette">
-            <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-            <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
+            <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-popover shadow-floating animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center gap-2.5 border-b border-border px-4">
                     <Search size={17} className="flex-shrink-0 text-muted-foreground" aria-hidden="true" />
                     <input

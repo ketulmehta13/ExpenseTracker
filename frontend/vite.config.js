@@ -32,7 +32,7 @@ export default defineConfig({
         name: 'Ketul Expense Tracker',
         short_name: 'ExpenseTracker',
         description: 'Professional Expense Tracker for personal finance management',
-        theme_color: '#1a73e8',
+        theme_color: '#4353ff',
         icons: [
           {
             src: 'icons/icon-192.png',

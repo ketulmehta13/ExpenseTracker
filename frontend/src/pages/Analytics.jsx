@@ -11,7 +11,8 @@ import { toISODate } from '../lib/dates';
 import { SkeletonChart } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import CategoryIcon from '../components/CategoryIcon';
-import { distinctCategoryColors } from '../lib/categoryColors';
+import { chartCategoryColors } from '../lib/categories';
+import { cssVar, useTheme } from '../lib/theme';
 import { BarChart3, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react';
 
 // "₹1.3L" for the donut's centre, where a full amount doesn't fit
@@ -21,13 +22,13 @@ const formatCompact = (v) => compactINR.format(v);
 const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
     return (
-        <div className="rounded-xl bg-card border border-border shadow-xl px-3 py-2.5 text-xs">
+        <div className="rounded-xl bg-card border border-border shadow-floating px-3 py-2.5 text-xs">
             <p className="font-semibold text-foreground mb-1">{label}</p>
             {payload.map((p) => (
                 <div key={p.dataKey} className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ background: p.stroke || p.fill }} />
                     <span className="text-muted-foreground">{p.dataKey}:</span>
-                    <span className="font-semibold text-foreground">{formatCurrency(p.value)}</span>
+                    <span className="amount font-semibold text-foreground">{formatCurrency(p.value)}</span>
                 </div>
             ))}
         </div>
@@ -35,6 +36,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 const Analytics = () => {
+    useTheme(); // redraw the charts in the new colours when the theme changes
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const { historyMonths } = usePlan();
@@ -97,7 +99,7 @@ const Analytics = () => {
         .map(([name, value]) => ({ name, value }))
         .sort((a, b) => b.value - a.value);
     const pieTotal = pieRows.reduce((s, r) => s + r.value, 0);
-    const pieColors = distinctCategoryColors(pieRows.map((r) => r.name));
+    const pieColors = chartCategoryColors(pieRows.map((r) => r.name));
     const pieData = pieRows.map((r, i) => ({ ...r, color: pieColors[i], share: pieTotal ? (r.value / pieTotal) * 100 : 0 }));
 
     /* ── Summary stats ── */
@@ -155,21 +157,21 @@ const Analytics = () => {
                         wide: true,
                     },
                 ].map((s) => (
-                    <div key={s.label} className={`rounded-2xl border border-border bg-card p-4 sm:p-5 ${s.wide ? 'col-span-2 sm:col-span-1' : ''}`}>
+                    <div key={s.label} className={`rounded-2xl border border-border bg-card shadow-card p-4 sm:p-5 ${s.wide ? 'col-span-2 sm:col-span-1' : ''}`}>
                         <div className="flex items-start justify-between gap-2 mb-2">
                             <p className="text-xs sm:text-sm font-medium text-muted-foreground">{s.label}</p>
                             <span className={`flex h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0 items-center justify-center rounded-lg ${s.accent}`}>
                                 <s.icon size={15} />
                             </span>
                         </div>
-                        <p className={`text-lg sm:text-2xl font-bold font-display truncate ${s.color}`}>{s.value}</p>
+                        <p className={`text-lg sm:text-2xl font-bold amount truncate ${s.color}`}>{s.value}</p>
                         <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground">{s.note}</p>
                     </div>
                 ))}
             </div>
 
             {/* Weekly bar chart */}
-            <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="rounded-2xl border border-border bg-card shadow-card p-4 sm:p-5">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
                     <div>
                         <h3 className="font-semibold text-foreground mb-0.5">Spending Over Time</h3>
@@ -178,7 +180,7 @@ const Analytics = () => {
                     {hasRecentActivity && (
                         <div className="rounded-xl bg-muted/60 px-3 py-1.5 text-right">
                             <p className="text-[11px] text-muted-foreground">Avg. weekly spend</p>
-                            <p className="text-sm font-bold text-foreground tabular-nums">{formatCurrency(avgWeeklySpend)}</p>
+                            <p className="amount text-sm font-bold text-foreground tabular-nums">{formatCurrency(avgWeeklySpend)}</p>
                         </div>
                     )}
                 </div>
@@ -186,13 +188,13 @@ const Analytics = () => {
                     <div className="h-[240px] sm:h-[300px]">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={weeklyData} margin={{ top: 5, right: 4, left: -20, bottom: 0 }} barGap={2}>
-                                <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="3 3" />
-                                <XAxis dataKey="date" interval="preserveStartEnd" minTickGap={18} fontSize={11} tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                                <YAxis fontSize={11} tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v} />
-                                <RTooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted)/0.4)' }} />
-                                <Legend formatter={(v) => <span style={{ color: 'hsl(var(--muted-foreground))', fontSize: 11 }}>{v}</span>} />
-                                <Bar dataKey="Income" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                                <Bar dataKey="Expense" fill="#93bbf5" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                                <CartesianGrid vertical={false} stroke={cssVar('--border')} strokeDasharray="3 3" />
+                                <XAxis dataKey="date" interval="preserveStartEnd" minTickGap={18} fontSize={11} tickLine={false} axisLine={false} tick={{ fill: cssVar('--muted-foreground') }} />
+                                <YAxis fontSize={11} tickLine={false} axisLine={false} tick={{ fill: cssVar('--muted-foreground') }} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v} />
+                                <RTooltip content={<CustomTooltip />} cursor={{ fill: cssVar('--muted') }} />
+                                <Legend formatter={(v) => <span style={{ color: 'var(--muted-foreground)', fontSize: 11 }}>{v}</span>} />
+                                <Bar dataKey="Income" fill={cssVar('--income')} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                                <Bar dataKey="Expense" fill={cssVar('--expense')} radius={[4, 4, 0, 0]} maxBarSize={18} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -204,7 +206,7 @@ const Analytics = () => {
             {/* Category donut + Top expenses */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Category breakdown */}
-                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+                <div className="rounded-2xl border border-border bg-card shadow-card p-4 sm:p-5">
                     <h3 className="font-semibold text-foreground mb-0.5">By Category</h3>
                     <p className="text-xs text-muted-foreground mb-4">Where your money went</p>
                     {pieData.length > 0 ? (
@@ -217,7 +219,7 @@ const Analytics = () => {
                                         </Pie>
                                         <RTooltip
                                             formatter={(v, n) => [formatCurrency(v), n]}
-                                            contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12, fontSize: 12 }}
+                                            contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12 }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
@@ -232,7 +234,7 @@ const Analytics = () => {
                                         <div className="flex items-center gap-2">
                                             <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ background: d.color }} />
                                             <span className="text-sm text-muted-foreground truncate">{d.name}</span>
-                                            <span className="ml-auto text-sm font-semibold text-foreground flex-shrink-0 tabular-nums">{formatCurrency(d.value)}</span>
+                                            <span className="amount ml-auto text-sm font-semibold text-foreground flex-shrink-0 tabular-nums">{formatCurrency(d.value)}</span>
                                         </div>
                                         <div className="mt-1.5 ml-[18px] flex items-center gap-2">
                                             <div className="h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
@@ -253,7 +255,7 @@ const Analytics = () => {
                 </div>
 
                 {/* Top expenses */}
-                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+                <div className="rounded-2xl border border-border bg-card shadow-card p-4 sm:p-5">
                     <h3 className="font-semibold text-foreground mb-0.5">Top Expenses</h3>
                     <p className="text-xs text-muted-foreground mb-3">Highest single transactions</p>
                     {topExpenses.length > 0 ? (

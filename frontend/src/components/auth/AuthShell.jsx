@@ -2,23 +2,27 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import logoIcon from '../../assets/logo-icon.webp';
+import ThemeToggle from '../ThemeToggle';
 
 /**
  * The frame of the sign-in and sign-up pages: a "Back to home" link and one compact card,
  * centred on the page.
  */
 const AuthShell = ({ children }) => (
-    <div className="flex min-h-screen items-start justify-center bg-background px-5 py-8 sm:items-center sm:py-12">
+    <div className="flex min-h-screen items-start justify-center px-5 py-8 sm:items-center sm:py-12">
         <div className="w-full max-w-[400px]">
-            <Link
-                to="/"
-                className="mb-4 inline-flex items-center gap-2 rounded-md py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-                <ArrowLeft size={16} />
-                Back to home
-            </Link>
+            <div className="mb-3 flex items-center justify-between">
+                <Link
+                    to="/"
+                    className="inline-flex items-center gap-2 rounded-md py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                    <ArrowLeft size={16} />
+                    Back to home
+                </Link>
+                <ThemeToggle />
+            </div>
 
-            <div className="rounded-2xl border border-border bg-card px-6 py-7 shadow-[0_2px_10px_-2px_rgba(31,31,31,0.08)] sm:px-8 sm:py-8">
+            <div className="rounded-2xl border border-border bg-card px-6 py-7 shadow-card sm:px-8 sm:py-8">
                 {children}
             </div>
 

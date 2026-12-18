@@ -15,7 +15,7 @@ const NotFound = () => {
     const destination = user ? { to: '/dashboard', label: 'Dashboard' } : { to: '/', label: 'Home' };
 
     return (
-        <div className="relative min-h-dvh overflow-hidden bg-background flex flex-col items-center justify-center px-4 text-center">
+        <div className="relative min-h-dvh overflow-hidden flex flex-col items-center justify-center px-4 text-center">
             {/* Decorative background blobs, clipped by the container so the page never scrolls sideways */}
             <div className="absolute top-[-10%] left-[-5%] w-72 h-72 rounded-full bg-income/10 blur-[100px] pointer-events-none" />
             <div className="absolute bottom-[-10%] right-[-5%] w-72 h-72 rounded-full bg-expense/10 blur-[100px] pointer-events-none" />

@@ -70,7 +70,7 @@ const Stat = ({ label, value, sub }) => (
 const MonthGlance = ({ transactions, monthlyBudget }) => {
     const m = useMemo(() => summarizeMonth(transactions, Number(monthlyBudget) || 0), [transactions, monthlyBudget]);
     return (
-        <section aria-labelledby="glance-title" className="rounded-2xl border border-border bg-card p-5">
+        <section aria-labelledby="glance-title" className="rounded-2xl border border-border bg-card shadow-card p-5">
             <h3 id="glance-title" className="font-semibold text-foreground">This month at a glance</h3>
             <p className="mt-2 flex gap-2 rounded-xl bg-primary/5 px-3 py-2.5 text-sm text-foreground">
                 <Lightbulb size={16} className="mt-0.5 flex-shrink-0 text-primary" aria-hidden="true" />
@@ -98,7 +98,7 @@ const MonthGlance = ({ transactions, monthlyBudget }) => {
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-baseline justify-between gap-2 text-sm">
                                         <span className="truncate text-foreground">{c.name}</span>
-                                        <span className="flex-shrink-0 font-semibold text-foreground">{formatCurrencyWhole(c.value)}</span>
+                                        <span className="amount flex-shrink-0 font-semibold text-foreground">{formatCurrencyWhole(c.value)}</span>
                                     </div>
                                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                                         <div className="h-full rounded-full bg-primary" style={{ width: `${c.share}%` }} />

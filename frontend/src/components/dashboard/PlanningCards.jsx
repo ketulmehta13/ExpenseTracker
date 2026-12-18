@@ -34,7 +34,7 @@ const CardShell = ({ icon: Icon, title, subtitle, to, linkLabel, children }) => 
                     <p className="text-xs text-muted-foreground">{subtitle}</p>
                 </div>
             </div>
-            <Link to={to} className="inline-flex min-h-9 flex-shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary hover:bg-muted/60">
+            <Link to={to} className="inline-flex min-h-11 lg:min-h-9 flex-shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary hover:bg-muted/60">
                 {linkLabel} <ArrowRight size={14} />
             </Link>
         </div>
@@ -114,7 +114,7 @@ const PlanningCards = ({ transactions }) => {
                                         {formatCurrencyWhole(b.spent)} / {formatCurrencyWhole(b.limit)}
                                     </span>
                                 </div>
-                                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-budget-track">
                                     <div className={`h-full rounded-full ${BUDGET_TONE[b.tone].bar}`} style={{ width: `${Math.min(100, b.pct)}%` }} />
                                 </div>
                             </li>

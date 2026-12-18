@@ -71,7 +71,7 @@ test('signing in before confirming sends a fresh code and asks for it', async ({
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });
 
-test('the Google button is hidden until Google is switched on in Supabase', async ({ page }) => {
+test('the Google button hides itself when Google is switched off in Supabase', async ({ page }) => {
     await googleSwitch(page, false);
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();

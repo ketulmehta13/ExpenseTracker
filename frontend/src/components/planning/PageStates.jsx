@@ -13,7 +13,7 @@ export const PageHeader = ({ title, subtitle, actionLabel, onAction }) => (
             <button
                 type="button"
                 onClick={onAction}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:min-h-10"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover lg:min-h-10"
             >
                 <Plus size={16} /> {actionLabel}
             </button>
@@ -70,14 +70,14 @@ export const LoadError = ({ onRetry, message = "We couldn't load this. Check you
     </div>
 );
 
-/** Icon button for row actions: 44px on phones, 36px from sm up. */
+/** Icon button for row actions: 44px on phones and tablets, 36px on laptops. */
 export const IconButton = ({ label, onClick, children, tone = 'default' }) => (
     <button
         type="button"
         onClick={onClick}
         aria-label={label}
         title={label}
-        className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors sm:h-9 sm:w-9 ${
+        className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors lg:h-9 lg:w-9 ${
             tone === 'danger'
                 ? 'text-muted-foreground hover:bg-destructive/10 hover:text-destructive'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'

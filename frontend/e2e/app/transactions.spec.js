@@ -9,7 +9,7 @@ const today = todayIST();
 
 test.afterAll(cleanup);
 
-const search = (page, text) => page.getByPlaceholder('Search title or category…').fill(text);
+const search = (page, text) => page.getByPlaceholder('Search transactions…').fill(text);
 const counter = (page) => page.getByText(/^\d+ of \d+ transactions$/);
 const openAdd = (page) => page.getByRole('button', { name: 'Add Transaction' }).first().click();
 const modal = (page) => page.getByRole('dialog');

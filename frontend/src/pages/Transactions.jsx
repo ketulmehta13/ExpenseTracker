@@ -54,15 +54,18 @@ const Checkbox = ({ checked, indeterminate = false, onToggle, label, className =
     const ref = useRef(null);
     useEffect(() => { if (ref.current) ref.current.indeterminate = indeterminate && !checked; }, [indeterminate, checked]);
     return (
-        <input
-            ref={ref}
-            type="checkbox"
-            checked={checked}
-            onChange={() => {}}
-            onClick={(e) => onToggle(e.shiftKey)}
-            aria-label={label}
-            className={`h-4 w-4 cursor-pointer rounded accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
-        />
+        // The label gives the small box a 44px touch area; a tap on it reaches the checkbox
+        <label className="hit-area inline-flex cursor-pointer items-center">
+            <input
+                ref={ref}
+                type="checkbox"
+                checked={checked}
+                onChange={() => {}}
+                onClick={(e) => onToggle(e.shiftKey)}
+                aria-label={label}
+                className={`h-4 w-4 cursor-pointer rounded accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+            />
+        </label>
     );
 };
 
@@ -441,21 +444,21 @@ const Transactions = () => {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setTxModal({ open: true, transaction: null, type: 'EXPENSE' })}
-                        className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-primary px-4 min-h-11 sm:min-h-9 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover transition whitespace-nowrap"
+                        className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-primary px-4 min-h-11 lg:min-h-9 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover transition whitespace-nowrap"
                     >
                         <Plus size={14} /> Add Transaction
                     </button>
                     {ML_ENABLED && (
                         <button
                             onClick={openReceiptScanner}
-                            className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 min-h-11 sm:min-h-9 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
+                            className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 min-h-11 lg:min-h-9 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
                         >
                             <ScanLine size={13} /> Scan bill
                         </button>
                     )}
                     <button
                         onClick={handleExportCSV}
-                        className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 min-h-11 sm:min-h-9 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                        className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 min-h-11 min-w-11 lg:min-h-9 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                         title={!isPro ? 'Pro Feature: Export as CSV' : 'Export CSV'}
                         aria-label="CSV"
                     >
@@ -464,7 +467,7 @@ const Transactions = () => {
                     </button>
                     <button
                         onClick={handleExportPDF}
-                        className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 min-h-11 sm:min-h-9 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                        className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 min-h-11 min-w-11 lg:min-h-9 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                         title={!isPro ? 'Pro Feature: Export as PDF' : 'Export PDF'}
                         aria-label="PDF"
                     >
@@ -483,7 +486,7 @@ const Transactions = () => {
                             type="search"
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
-                            placeholder="Search title or category…"
+                            placeholder="Search transactions…"
                             aria-label="Search transactions"
                             className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring transition"
                         />
@@ -524,7 +527,7 @@ const Transactions = () => {
                                 type="button"
                                 onClick={() => applyPeriod(p.id)}
                                 aria-pressed={activePeriod === p.id}
-                                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${activePeriod === p.id
+                                className={`shrink-0 min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${activePeriod === p.id
                                     ? 'bg-primary text-primary-foreground shadow-sm'
                                     : 'bg-muted text-muted-foreground hover:text-foreground'
                                     }`}
@@ -646,14 +649,14 @@ const Transactions = () => {
                                         />
                                     </th>
                                     <th className="px-5 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                                        <button type="button" onClick={() => handleSort('date')} className="uppercase tracking-wide hover:text-foreground">
+                                        <button type="button" onClick={() => handleSort('date')} className="hit-area uppercase tracking-wide hover:text-foreground">
                                             Date <SortIcon column="date" sortBy={sort.by} sortDir={sort.dir} />
                                         </button>
                                     </th>
                                     <th className="px-5 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide">Title</th>
                                     <th className="px-5 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide">Category</th>
                                     <th className="px-5 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                                        <button type="button" onClick={() => handleSort('amount')} className="uppercase tracking-wide hover:text-foreground">
+                                        <button type="button" onClick={() => handleSort('amount')} className="hit-area uppercase tracking-wide hover:text-foreground">
                                             Amount <SortIcon column="amount" sortBy={sort.by} sortDir={sort.dir} />
                                         </button>
                                     </th>
@@ -714,7 +717,7 @@ const Transactions = () => {
                                                 <div className="flex items-center justify-end gap-1 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
                                                     <button
                                                         onClick={() => setTxModal({ open: true, transaction: t, type: t.type })}
-                                                        className={`${iconButton} h-7 w-7 hover:bg-muted hover:text-foreground`}
+                                                        className={`${iconButton} h-11 w-11 lg:h-7 lg:w-7 hover:bg-muted hover:text-foreground`}
                                                         title="Edit"
                                                         aria-label={`Edit ${t.title}`}
                                                     >
@@ -722,7 +725,7 @@ const Transactions = () => {
                                                     </button>
                                                     <button
                                                         onClick={() => setDeleteModal({ open: true, id: t.id, title: t.title })}
-                                                        className={`${iconButton} h-7 w-7 hover:bg-destructive/10 hover:text-destructive`}
+                                                        className={`${iconButton} h-11 w-11 lg:h-7 lg:w-7 hover:bg-destructive/10 hover:text-destructive`}
                                                         title="Delete"
                                                         aria-label={`Delete ${t.title}`}
                                                     >

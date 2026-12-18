@@ -12,7 +12,7 @@ test.afterAll(cleanup);
 
 test('Transactions shows cards with one visible Edit and Delete per row', async ({ page }) => {
     await page.goto('/dashboard/transactions');
-    await page.getByPlaceholder('Search title or category…').fill(tag);
+    await page.getByPlaceholder('Search transactions…').fill(tag);
     await expect(page.locator('table')).toBeHidden();
     await expect(page.getByText(`E2E ${tag} juice`).filter({ visible: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: `Edit E2E ${tag} juice` })).toHaveCount(1);

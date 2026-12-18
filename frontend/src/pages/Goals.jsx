@@ -74,7 +74,7 @@ const GoalCard = ({ goal, onAdd, onEdit, onDelete }) => {
                     <button
                         type="button"
                         onClick={onAdd}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted sm:min-h-9"
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted lg:min-h-9"
                     >
                         <Plus size={15} /> Add money
                     </button>

@@ -6,7 +6,7 @@ import { seed, cleanup, categoryId, testClient, todayIST, PREFIX } from '../db.j
 const tag = `bulk-${Date.now()}`;
 const today = todayIST();
 
-const search = (page, text) => page.getByPlaceholder('Search title or category…').fill(text);
+const search = (page, text) => page.getByPlaceholder('Search transactions…').fill(text);
 const bar = (page) => page.getByRole('toolbar', { name: 'Bulk actions' });
 const rowCheckbox = (page, title) => page.getByRole('checkbox', { name: `Select ${PREFIX}${title}`, exact: true });
 

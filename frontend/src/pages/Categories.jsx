@@ -79,10 +79,11 @@ const CategoryFormModal = ({ isOpen, onClose, onSave, category }) => {
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {/* Name */}
                         <div>
-                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                            <label htmlFor="category-name" className="block text-sm font-medium text-foreground mb-1.5">
                                 Name <span className="text-destructive">*</span>
                             </label>
                             <input
+                                id="category-name"
                                 autoFocus
                                 type="text"
                                 value={name}
@@ -107,6 +108,8 @@ const CategoryFormModal = ({ isOpen, onClose, onSave, category }) => {
                                     <button
                                         type="button"
                                         key={c}
+                                        aria-label={`Colour ${c}`}
+                                        aria-pressed={color === c}
                                         onClick={() => setColor(c)}
                                         className={`h-7 w-7 rounded-full transition-all ${
                                             color === c ? 'ring-2 ring-offset-2 ring-offset-card ring-foreground scale-110' : 'hover:scale-110'
@@ -371,14 +374,16 @@ const Categories = () => {
                                 <div className="mt-3 flex gap-2 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
                                     <button
                                         onClick={() => setFormModal({ open: true, category: cat })}
-                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-border py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                                        aria-label={`Edit ${cat.name}`}
+                                        className="flex-1 flex min-h-11 lg:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-border py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                                     >
                                         <Pencil size={12} />
                                         Edit
                                     </button>
                                     <button
                                         onClick={() => handleDeleteClick(cat)}
-                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-border py-1.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors"
+                                        aria-label={`Delete ${cat.name}`}
+                                        className="flex-1 flex min-h-11 lg:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-border py-1.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors"
                                     >
                                         <Trash2 size={12} />
                                         Delete

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
-import { getAuthSettings } from '../../lib/authSettings';
+import { getAuthSettings, googleLikelyEnabled } from '../../lib/authSettings';
 import { getAuthErrorMessage } from '../../lib/authErrors';
 
 const GoogleLogo = () => (
@@ -15,12 +15,12 @@ const GoogleLogo = () => (
 );
 
 /**
- * "Continue with Google", with an "or" divider above it. Renders nothing until Google is
- * switched on in Supabase (Authentication > Sign In / Providers), so it can ship first.
+ * "Continue with Google", with an "or" divider above it. Shows at once, and hides itself if
+ * Supabase reports Google as switched off (Authentication > Sign In / Providers).
  */
 const GoogleButton = ({ label = 'Continue with Google' }) => {
     const { loginWithGoogle } = useAuth();
-    const [enabled, setEnabled] = useState(false);
+    const [enabled, setEnabled] = useState(googleLikelyEnabled);
     const [redirecting, setRedirecting] = useState(false);
 
     useEffect(() => {
@@ -52,7 +52,7 @@ const GoogleButton = ({ label = 'Continue with Google' }) => {
                 type="button"
                 onClick={handleClick}
                 disabled={redirecting}
-                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-border bg-card py-2.5 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted active:scale-[.98] disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2.5 rounded-lg border border-border bg-card py-2.5 text-sm font-semibold text-foreground shadow-card transition hover:bg-muted active:scale-[.98] disabled:opacity-60"
             >
                 {redirecting ? <Loader2 size={16} className="animate-spin" /> : <GoogleLogo />}
                 {redirecting ? 'Opening Google…' : label}

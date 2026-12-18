@@ -283,14 +283,15 @@ const Profile = () => {
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
-                                className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border shadow-sm text-muted-foreground hover:text-foreground transition-colors"
+                                aria-label="Change photo"
+                                className="hit-area absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border shadow-sm text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 <Camera size={12} />
                             </button>
                         </div>
                         <div>
                             <p className="font-semibold text-foreground">{displayName}</p>
-                            <p className="text-sm text-muted-foreground">{user?.email}</p>
+                            <p className="truncate text-sm text-muted-foreground">{user?.email}</p>
                         </div>
                         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
                     </div>
@@ -380,7 +381,7 @@ const Profile = () => {
                                 placeholder="New password (min. 6 chars)"
                                 className={inputCls(pwErrors.new_password) + ' pr-10'}
                             />
-                            <button type="button" tabIndex={-1} onClick={() => setShowPw((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                            <button type="button" tabIndex={-1} onClick={() => setShowPw((v) => !v)} aria-label={showPw ? 'Hide password' : 'Show password'} className="hit-area absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
                                 {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                             </button>
                         </div>
@@ -442,7 +443,7 @@ const Profile = () => {
                                     key={opt.code}
                                     type="button"
                                     onClick={() => handleCurrencyChange(opt.code)}
-                                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all border ${
+                                    className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border lg:min-h-0 ${
                                         currency === opt.code
                                             ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                                             : 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/20'

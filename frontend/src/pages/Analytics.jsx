@@ -160,7 +160,7 @@ const Analytics = () => {
                     <div key={s.label} className={`rounded-2xl border border-border bg-card shadow-card p-4 sm:p-5 ${s.wide ? 'col-span-2 sm:col-span-1' : ''}`}>
                         <div className="flex items-start justify-between gap-2 mb-2">
                             <p className="text-xs sm:text-sm font-medium text-muted-foreground">{s.label}</p>
-                            <span className={`flex h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0 items-center justify-center rounded-lg ${s.accent}`}>
+                            <span className={`flex h-7 w-7 lg:h-8 lg:w-8 flex-shrink-0 items-center justify-center rounded-lg ${s.accent}`}>
                                 <s.icon size={15} />
                             </span>
                         </div>

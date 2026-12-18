@@ -37,7 +37,7 @@ const BudgetRow = ({ budget, category, spent, onEdit, onDelete }) => {
                         </p>
                     </div>
                     <div
-                        className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+                        className="mt-2 h-2 overflow-hidden rounded-full bg-budget-track"
                         role="progressbar"
                         aria-label={`${category?.name} budget used`}
                         aria-valuemin={0}

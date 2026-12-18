@@ -217,7 +217,7 @@ const MainLayout = () => {
                     </div>
                     <button
                         onClick={() => setSidebarOpen(false)}
-                        className="ml-auto lg:hidden text-muted-foreground hover:text-foreground transition-colors p-1"
+                        className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg lg:hidden text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     >
                         <X size={20} />
                     </button>
@@ -288,7 +288,7 @@ const MainLayout = () => {
                 <header className="flex h-16 flex-shrink-0 items-center gap-3 px-4 lg:px-8 border-b border-border bg-[var(--surface)] backdrop-blur-md">
                     {/* Hamburger (mobile) */}
                     <button
-                        className="lg:hidden flex items-center justify-center h-9 w-9 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors border border-border"
+                        className="lg:hidden flex items-center justify-center h-11 w-11 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors border border-border"
                         onClick={() => setSidebarOpen(true)}
                         aria-label="Open menu"
                     >
@@ -298,7 +298,7 @@ const MainLayout = () => {
                     </button>
 
                     {/* Mobile Brand */}
-                    <Link to="/dashboard" className="lg:hidden flex items-center gap-2">
+                    <Link to="/dashboard" className="lg:hidden flex min-h-11 min-w-11 items-center gap-2">
                         <img src={logoIcon} alt="Expense Tracker" className="h-7 w-7 rounded-lg object-contain shadow-sm" />
                         <span className="font-display text-base font-bold text-foreground max-[400px]:hidden">Expense Tracker</span>
                     </Link>
@@ -310,7 +310,7 @@ const MainLayout = () => {
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
                         aria-label="Search and commands"
-                        className="flex h-10 items-center gap-2 rounded-xl border border-border px-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors lg:w-56"
+                        className="flex h-11 min-w-11 justify-center lg:justify-start lg:h-10 items-center gap-2 rounded-lg border border-border px-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors lg:w-56"
                     >
                         <Search size={16} />
                         <span className="hidden lg:inline">Search or jump to…</span>
@@ -348,7 +348,7 @@ const MainLayout = () => {
                             aria-haspopup="true"
                             aria-expanded={userMenuOpen}
                             onClick={() => setUserMenuOpen((v) => !v)}
-                            className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 hover:bg-muted transition-colors border border-transparent hover:border-border"
+                            className="flex items-center gap-2.5 min-h-11 min-w-11 rounded-lg px-1.5 sm:px-3 py-1.5 hover:bg-muted transition-colors border border-transparent hover:border-border"
                         >
                             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-sm">
                                 {initials}
@@ -427,9 +427,12 @@ const MainLayout = () => {
 
                 {/* Page Content Viewport */}
                 <div className="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 lg:p-8 pb-24 lg:pb-8">
-                    <Suspense fallback={<SkeletonDashboard />}>
-                        <Outlet />
-                    </Suspense>
+                    {/* Centred with a readable width on big monitors; the background stays full width */}
+                    <div className="mx-auto w-full max-w-[1400px]">
+                        <Suspense fallback={<SkeletonDashboard />}>
+                            <Outlet />
+                        </Suspense>
+                    </div>
                 </div>
 
                 {/* ───── MOBILE BOTTOM TAB BAR ───── */}

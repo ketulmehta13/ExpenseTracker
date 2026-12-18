@@ -165,7 +165,8 @@ const Register = () => {
                                         type="button"
                                         onClick={() => setShowPassword((v) => !v)}
                                         tabIndex={-1}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    className="hit-area absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
                                     >
                                         {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                                     </button>
@@ -203,7 +204,7 @@ const Register = () => {
 
                         <p className="mt-5 text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
-                            <Link to="/login" className="font-semibold text-primary hover:underline transition-colors">
+                            <Link to="/login" className="hit-area font-semibold text-primary hover:underline transition-colors">
                                 Sign in
                             </Link>
                         </p>

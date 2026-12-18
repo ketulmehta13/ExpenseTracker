@@ -9,7 +9,7 @@ import { formatCurrency } from '../../lib/formatters';
  */
 const BulkActionBar = ({ count, total, onChangeCategory, onExport, onDelete, onClear, busy = false }) => {
     if (!count) return null;
-    const button = 'flex min-h-11 sm:min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+    const button = 'flex min-h-11 lg:min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
     return (
         <div className="fixed inset-x-0 bottom-20 lg:bottom-6 z-40 flex justify-center px-3 pointer-events-none">
             <div

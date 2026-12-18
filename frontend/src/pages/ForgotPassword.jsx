@@ -52,7 +52,7 @@ const ForgotPassword = () => {
                         </p>
                         <Link
                             to="/login"
-                            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors mt-2"
+                            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors mt-2"
                         >
                             <ArrowLeft size={15} />
                             Back to login
@@ -100,7 +100,7 @@ const ForgotPassword = () => {
                         <div className="mt-6 text-center">
                             <Link
                                 to="/login"
-                                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 <ArrowLeft size={14} />
                                 Back to login

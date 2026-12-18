@@ -59,7 +59,7 @@ const SummaryCard = ({ label, value, subtext, icon: Icon, accentClass, trend, to
         <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-current opacity-[0.04] -translate-y-6 translate-x-6 group-hover:opacity-[0.07] transition-opacity" />
         <div className="flex items-start justify-between mb-2 sm:mb-3">
             <p className="text-xs sm:text-sm font-medium text-muted-foreground">{label}</p>
-            <div className={`flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl ${accentClass}`}>
+            <div className={`flex h-7 w-7 lg:h-9 lg:w-9 items-center justify-center rounded-lg sm:rounded-xl ${accentClass}`}>
                 <Icon className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
             </div>
         </div>
@@ -275,7 +275,7 @@ const Dashboard = () => {
                     <button
                         key={r.id}
                         onClick={() => setDateRange(r.id)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${dateRange === r.id
+                        className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all lg:min-h-0 ${dateRange === r.id
                             ? 'bg-primary text-primary-foreground shadow-sm'
                             : 'bg-muted text-muted-foreground hover:text-foreground'
                             }`}
@@ -285,8 +285,9 @@ const Dashboard = () => {
                 ))}
                 <button
                     onClick={fetchData}
-                    className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
+                    className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors lg:h-8 lg:w-8"
                     title="Refresh"
+                    aria-label="Refresh"
                 >
                     <RefreshCw size={15} />
                 </button>
@@ -379,7 +380,7 @@ const Dashboard = () => {
                             </div>
                             <Link
                                 to="/dashboard/transactions"
-                                className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-muted/60 transition-colors"
+                                className="inline-flex min-h-11 lg:min-h-0 flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-muted/60 transition-colors"
                             >
                                 View all <ArrowRight size={14} />
                             </Link>

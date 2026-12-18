@@ -103,7 +103,7 @@ const Login = () => {
                                 </label>
                                 <Link
                                     to="/forgot-password"
-                                    className="text-xs text-primary hover:text-primary/80 font-semibold transition-colors"
+                                    className="hit-area text-xs text-primary hover:text-primary/80 font-semibold transition-colors"
                                 >
                                     Forgot password?
                                 </Link>
@@ -123,7 +123,8 @@ const Login = () => {
                                     type="button"
                                     onClick={() => setShowPassword((v) => !v)}
                                     tabIndex={-1}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    className="hit-area absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
                                 >
                                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                                 </button>
@@ -145,7 +146,7 @@ const Login = () => {
 
                     <p className="mt-5 text-center text-sm text-muted-foreground">
                         Don't have an account?{' '}
-                        <Link to="/register" className="font-semibold text-primary hover:underline transition-colors">
+                        <Link to="/register" className="hit-area font-semibold text-primary hover:underline transition-colors">
                             Create one
                         </Link>
                     </p>

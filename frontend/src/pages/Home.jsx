@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     ArrowRight, CalendarDays, CornerDownLeft, Download, EyeOff, Lock, PieChart, PiggyBank,
@@ -8,6 +8,7 @@ import logoIcon from '../assets/logo-icon.webp';
 import { useAuth } from '../context/AuthContext';
 import CategoryIcon from '../components/CategoryIcon';
 import ThemeToggle from '../components/ThemeToggle';
+import { getAuthSettings } from '../lib/authSettings';
 import dashboardPreview from '../assets/dashboard-preview.jpg';
 
 /* The sentence the demo shows, and what Quick Add makes of it */
@@ -69,7 +70,7 @@ const InsightsVisual = () => (
                 <span className="text-muted-foreground">Month-end forecast</span>
                 <span className="font-display text-sm font-bold">₹21,400</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-budget-track">
                 <div className="h-full w-[72%] rounded-full bg-primary" />
             </div>
             <p className="mt-1.5 text-[11px] text-muted-foreground">72% of your ₹30,000 budget</p>
@@ -139,6 +140,9 @@ const Home = () => {
     const { user } = useAuth();
     const start = () => navigate(user ? '/dashboard' : '/register');
 
+    // Ask Supabase which sign-in options are on while the visitor reads, so the sign-in page has the answer
+    useEffect(() => { getAuthSettings(); }, []);
+
     return (
         <div className="min-h-screen w-full font-sans text-foreground">
             {/* Header */}
@@ -149,8 +153,8 @@ const Home = () => {
                         <span className="whitespace-nowrap font-display text-lg font-bold tracking-tight">Expense Tracker</span>
                     </div>
                     <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
-                        <a href="#features" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">Features</a>
-                        <a href="#how" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">How it works</a>
+                        <a href="#features" className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-foreground/80 hover:text-foreground md:flex">Features</a>
+                        <a href="#how" className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-foreground/80 hover:text-foreground md:flex">How it works</a>
                         <ThemeToggle />
                         {user ? (
                             <button

@@ -3,7 +3,7 @@ import { parseDate, toISODate } from './dates';
 
 /**
  * Where a category stands against its monthly budget:
- * ok under 70%, near from 70% to 100%, over above 100%.
+ * ok under 75%, near from 75% to 100%, over above 100%.
  */
 export const budgetStatus = (spent, limit) => {
     const pct = limit > 0 ? (spent / limit) * 100 : 0;

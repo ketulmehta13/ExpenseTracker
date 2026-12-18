@@ -5,6 +5,7 @@ import { useTheme } from './lib/theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PlanProvider } from './context/PlanContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import ServiceStatus from './components/ServiceStatus';
 import { BILLING_ENABLED } from './lib/features';
 
 // The landing page loads with the app; every other page is its own chunk, fetched on first visit
@@ -89,6 +90,8 @@ function App() {
                     },
                 }}
             />
+            {/* Explains a paused or unreachable database instead of leaving pages empty */}
+            <ServiceStatus />
             <AuthProvider>
                 <PlanProvider>
                     <Router>

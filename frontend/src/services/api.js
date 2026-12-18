@@ -85,6 +85,15 @@ export const updateProfile = async (userId, updates) => {
         .select()
         .single();
     if (error) throw error;
+    // The header reads the name from the auth metadata: keep it in step, so the new
+    // name shows everywhere at once (USER_UPDATED refreshes the signed-in user)
+    if ('first_name' in updates || 'last_name' in updates) {
+        const meta = {};
+        if ('first_name' in updates) meta.first_name = updates.first_name;
+        if ('last_name' in updates) meta.last_name = updates.last_name;
+        const { error: metaError } = await supabase.auth.updateUser({ data: meta });
+        if (metaError) console.warn('Profile saved, but the name in the header did not update:', metaError.message);
+    }
     return data;
 };
 

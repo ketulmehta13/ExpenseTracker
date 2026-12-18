@@ -33,8 +33,15 @@ test('profile name saves and persists', async ({ page }) => {
     await page.goto('/dashboard/settings');
     await page.locator('#first_name').fill('E2Etester');
     await page.getByRole('button', { name: 'Save Profile' }).click();
-    await expect(page.getByText('Profile updated!')).toBeVisible();
+    await expect(page.getByText('Profile updated')).toBeVisible();
+    // The header shows the new name straight away, without a reload
+    await expect(page.locator('#user-menu-btn')).toContainText('E2Etester');
+    // Cancel puts back the last saved values
+    await page.locator('#first_name').fill('Something else');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('#first_name')).toHaveValue('E2Etester');
     await page.reload();
+    await expect(page.locator('#user-menu-btn')).toContainText('E2Etester');
     await expect(page.locator('#first_name')).toHaveValue('E2Etester');
     expect((await getProfile()).first_name).toBe('E2Etester');
 });

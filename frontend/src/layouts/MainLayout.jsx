@@ -35,6 +35,7 @@ import ReceiptScanModal from '../components/ReceiptScanModal';
 import { ML_ENABLED } from '../lib/features';
 import { wakeMlService } from '../services/mlService';
 import { runDueRules } from '../services/planning';
+import { getProfile } from '../services/api';
 import { toggleTheme, useTheme } from '../lib/theme';
 import { openReceiptScanner } from '../lib/receipts';
 import CommandPalette from '../components/CommandPalette';
@@ -120,6 +121,18 @@ const MainLayout = () => {
         },
     });
 
+    // The profile's first name wins over the sign-up username; older accounts only have it there
+    const [profileName, setProfileName] = useState('');
+    const userId = user?.id;
+    useEffect(() => {
+        if (!userId) return;
+        let alive = true;
+        getProfile(userId)
+            .then((p) => { if (alive) setProfileName(p?.first_name?.trim() || ''); })
+            .catch(() => {/* fall back to the auth metadata */});
+        return () => { alive = false; };
+    }, [userId]);
+
     // Close dropdown on Escape key
     useEffect(() => {
         if (!userMenuOpen) return;
@@ -163,6 +176,7 @@ const MainLayout = () => {
 
     const displayName =
         user?.user_metadata?.first_name ||
+        profileName ||
         user?.user_metadata?.username ||
         user?.email?.split('@')[0] ||
         'User';
@@ -300,7 +314,6 @@ const MainLayout = () => {
                     >
                         <Search size={16} />
                         <span className="hidden lg:inline">Search or jump to…</span>
-                        <kbd className="ml-auto hidden rounded border border-border px-1.5 text-[10px] font-semibold lg:inline">Ctrl K</kbd>
                     </button>
                     <button
                         type="button"

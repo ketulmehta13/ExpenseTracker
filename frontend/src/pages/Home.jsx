@@ -2,23 +2,21 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-    ArrowRight, CalendarDays, Check, ChevronDown, CornerDownLeft, Download, EyeOff, Lock, PieChart, PiggyBank,
-    ShieldCheck, UserPlus, Zap,
+    ArrowRight, CalendarDays, CornerDownLeft, Download, EyeOff, Lock, PieChart, PiggyBank,
+    UserPlus, Zap,
 } from 'lucide-react';
 import logoIcon from '../assets/logo-icon.webp';
 import { useAuth } from '../context/AuthContext';
 import CategoryIcon from '../components/CategoryIcon';
 import dashboardPreview from '../assets/dashboard-preview.jpg';
-import { BILLING_ENABLED } from '../lib/features';
 import { useTheme } from '../lib/theme';
 import BlurText from '../components/reactbits/BlurText';
 import ShinyText from '../components/reactbits/ShinyText';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
-import CountUp from '../components/reactbits/CountUp';
 
 // WebGL background: its own chunk, fetched only on the landing page, after the first paint,
 // and never with "reduce motion" on. The app itself never loads it.
-const Aurora = lazy(() => import('../components/reactbits/Aurora'));
+const Waves = lazy(() => import('../components/reactbits/Waves'));
 
 /* Sentences the hero demo types, and what Quick Add makes of each */
 const EXAMPLES = [
@@ -169,29 +167,10 @@ const STEPS = [
     { icon: PieChart, title: 'See where it goes', desc: 'Your dashboard explains the month in plain words, with budgets and goals alongside.' },
 ];
 
-const STATS = [
-    { to: 0, prefix: '₹', label: 'to use, with every feature included' },
-    { to: 3, label: 'steps from sign-up to your first report' },
-    { to: 8, label: 'ready-made categories, plus your own' },
-    { to: 2, label: 'export formats for any list: CSV and PDF' },
-];
-
 const PRIVACY = [
     [Lock, 'Only you can see your entries', 'Every table is locked to your account by row-level security in the database.'],
     [EyeOff, 'No ads, no selling data', 'Your spending is never shared or used for advertising.'],
     [Download, 'Leave any time, with everything', 'Export to CSV or PDF, or delete your account and all of its data from Settings.'],
-];
-
-const FREE_FEATURES = ['Unlimited transactions and categories', 'Budgets, recurring bills, goals and accounts', 'Reports, CSV and PDF export', 'Dark theme, on phone and laptop'];
-
-const FAQ = [
-    ['Is it really free?', BILLING_ENABLED
-        ? 'Yes. The free plan covers everyday tracking. Pro adds unlimited history and exports, with a 7-day trial.'
-        : 'Yes. Every feature is free to use, with no trial and no card.'],
-    ['Do I have to connect my bank?', 'No. You add entries yourself, by typing a line, scanning a bill or setting up recurring ones. Nothing reads your bank account.'],
-    ['Does it work on my phone?', 'Yes. It runs in the browser on phone and laptop, and you can add it to your home screen like an app.'],
-    ['Can I get my data out?', 'Any filtered list exports to CSV or PDF in one click, and you can delete your account and its data from Settings.'],
-    ['Which currency does it use?', 'Indian rupees by default, with lakh and crore grouping. You can pick another currency in Settings.'],
 ];
 
 const SectionTitle = ({ eyebrow, title, subtitle }) => (
@@ -201,6 +180,10 @@ const SectionTitle = ({ eyebrow, title, subtitle }) => (
         {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}
     </div>
 );
+
+// Lines fade out behind the headline and towards the bottom, so the text always reads cleanly
+const HERO_FADE = 'radial-gradient(ellipse 55% 32% at 50% 22%, transparent 35%, black 100%), linear-gradient(to bottom, black 50%, transparent)';
+const HERO_MASK = { maskImage: HERO_FADE, WebkitMaskImage: HERO_FADE, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' };
 
 /** The animated hero background, started once the browser is idle. */
 const HeroBackground = ({ dark }) => {
@@ -215,9 +198,19 @@ const HeroBackground = ({ dark }) => {
     }, [reduce]);
     if (!ready) return null;
     return (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0" style={HERO_MASK} aria-hidden="true">
             <Suspense fallback={null}>
-                <Aurora colorStops={['#1a73e8', '#8ab4f8', '#1a73e8']} amplitude={0.8} blend={0.6} speed={0.6} mouseInteraction={false} lightMode={!dark} />
+                <Waves
+                    lineColor={dark ? '#3b6fb6' : '#9cc0f5'}
+                    accentColor={dark ? '#8ab4f8' : '#1a73e8'}
+                    spacing={14}
+                    amplitude={28}
+                    speed={0.45}
+                    opacity={dark ? 0.5 : 0.4}
+                    lightMode={!dark}
+                    mouseInteraction={false}
+                    clickRipple={false}
+                />
             </Suspense>
         </div>
     );
@@ -241,8 +234,6 @@ const Home = () => {
                     <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
                         <a href="#features" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">Features</a>
                         <a href="#how" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">How it works</a>
-                        <a href="#pricing" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">Pricing</a>
-                        <a href="#faq" className="hidden rounded-lg px-3 py-2 text-sm text-foreground/80 hover:text-foreground md:block">FAQ</a>
                         {user ? (
                             <button
                                 onClick={() => navigate('/dashboard')}
@@ -331,23 +322,6 @@ const Home = () => {
                     </div>
                 </section>
 
-                {/* Numbers */}
-                <section aria-label="At a glance" className="mx-auto max-w-5xl px-5 sm:px-8">
-                    <dl className="grid grid-cols-2 gap-6 border-y border-border py-8 sm:grid-cols-4">
-                        {STATS.map((s) => (
-                            <div key={s.label} className="text-center">
-                                <dt className="sr-only">{s.label}</dt>
-                                <dd>
-                                    <span className="block font-display text-4xl font-bold text-primary">
-                                        <CountUp to={s.to} prefix={s.prefix || ''} duration={1.2} />
-                                    </span>
-                                    <span className="mt-1 block text-sm text-muted-foreground">{s.label}</span>
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-                </section>
-
                 {/* Three key features */}
                 <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
                     <SectionTitle eyebrow="Features" title="Less typing. More knowing." subtitle="Everything you need to understand your spending, and nothing you don't." />
@@ -415,75 +389,6 @@ const Home = () => {
                     </div>
                 </section>
 
-                {/* Pricing */}
-                <section id="pricing" className="scroll-mt-20 border-y border-border bg-card/50">
-                    <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-                        <SectionTitle eyebrow="Pricing" title={BILLING_ENABLED ? 'Start free, upgrade if you want more' : 'Free. All of it.'} />
-                        <div className={`mx-auto mt-12 grid gap-4 ${BILLING_ENABLED ? 'max-w-3xl md:grid-cols-2' : 'max-w-md'}`}>
-                            <div className="rounded-2xl border-2 border-primary bg-card p-6">
-                                <p className="font-semibold">{BILLING_ENABLED ? 'Free' : 'Everything included'}</p>
-                                <p className="mt-2 font-display text-4xl font-bold">₹0<span className="text-base font-medium text-muted-foreground"> / forever</span></p>
-                                <ul className="mt-5 space-y-2.5 text-sm">
-                                    {(BILLING_ENABLED ? ['3 months of history', 'Up to 5 custom categories', 'Budgets, recurring bills and goals'] : FREE_FEATURES).map((f) => (
-                                        <li key={f} className="flex items-start gap-2"><Check size={16} className="mt-0.5 flex-shrink-0 text-primary" /> {f}</li>
-                                    ))}
-                                </ul>
-                                <button onClick={start} className="mt-6 min-h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
-                                    {user ? 'Open your dashboard' : 'Create a free account'}
-                                </button>
-                            </div>
-                            {BILLING_ENABLED && (
-                                <div className="rounded-2xl border border-border bg-card p-6">
-                                    <p className="font-semibold">Pro</p>
-                                    <p className="mt-2 font-display text-4xl font-bold">₹299<span className="text-base font-medium text-muted-foreground"> / month</span></p>
-                                    <ul className="mt-5 space-y-2.5 text-sm">
-                                        {['Unlimited history', 'Unlimited categories', 'CSV and PDF export', '7-day free trial'].map((f) => (
-                                            <li key={f} className="flex items-start gap-2"><Check size={16} className="mt-0.5 flex-shrink-0 text-primary" /> {f}</li>
-                                        ))}
-                                    </ul>
-                                    <button onClick={start} className="mt-6 min-h-11 w-full rounded-lg border border-border text-sm font-semibold hover:bg-muted">
-                                        Start the free trial
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </section>
-
-                {/* FAQ */}
-                <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-20 sm:px-8">
-                    <SectionTitle eyebrow="FAQ" title="Questions, answered" />
-                    <div className="mt-10 divide-y divide-border rounded-2xl border border-border bg-card">
-                        {FAQ.map(([q, a]) => (
-                            <details key={q} className="group px-5">
-                                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-                                    {q}
-                                    <ChevronDown size={18} className="flex-shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
-                                </summary>
-                                <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{a}</p>
-                            </details>
-                        ))}
-                    </div>
-                </section>
-
-                {/* Closing call to action */}
-                <section className="px-5 pb-20 sm:px-8">
-                    <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-primary px-7 py-12 text-center text-primary-foreground sm:px-12 sm:py-16">
-                        <ShieldCheck size={28} className="mx-auto opacity-80" aria-hidden="true" />
-                        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                            Your next expense is one sentence away.
-                        </h2>
-                        <p className="mx-auto mt-3 max-w-md text-primary-foreground/85">
-                            Set up in under a minute, and see your first report today.
-                        </p>
-                        <button
-                            onClick={start}
-                            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg bg-white px-6 text-[15px] font-semibold text-[#1a73e8] transition-colors hover:bg-[#e8f0fe]"
-                        >
-                            {user ? 'Open your dashboard' : 'Create your account'} <ArrowRight size={16} />
-                        </button>
-                    </div>
-                </section>
             </main>
         </div>
     );

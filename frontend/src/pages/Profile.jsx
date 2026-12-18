@@ -64,6 +64,8 @@ const Profile = () => {
     const [form, setForm] = useState({ first_name: '', last_name: '', phone: '' });
     const [saving, setSaving] = useState(false);
     const [photoPreview, setPhotoPreview] = useState(null);
+    // Last saved values, for Cancel and to know whether anything changed
+    const [savedProfile, setSavedProfile] = useState({ first_name: '', last_name: '', phone: '', photo: null });
 
     /* Password form */
     const [pwForm, setPwForm] = useState({ new_password: '', confirm_password: '' });
@@ -93,11 +95,13 @@ const Profile = () => {
         (async () => {
             try {
                 const profileData = await getProfile(userId);
-                setForm({
+                const loaded = {
                     first_name: profileData.first_name || '',
                     last_name: profileData.last_name || '',
                     phone: profileData.phone || '',
-                });
+                };
+                setForm(loaded);
+                setSavedProfile({ ...loaded, photo: profileData.profile_photo || null });
                 setBudget(profileData.monthly_budget ?? '');
                 if (profileData.profile_photo) setPhotoPreview(profileData.profile_photo);
             } catch {
@@ -127,18 +131,32 @@ const Profile = () => {
         e.preventDefault();
         setSaving(true);
         try {
-            await updateProfile(user.id, {
+            const next = {
                 first_name: form.first_name.trim(),
                 last_name: form.last_name.trim(),
                 phone: form.phone.trim(),
-                profile_photo: photoPreview || null,
-            });
-            toast.success('Profile updated!');
+            };
+            await updateProfile(user.id, { ...next, profile_photo: photoPreview || null });
+            setForm(next);
+            setSavedProfile({ ...next, photo: photoPreview || null });
+            toast.success('Profile updated');
         } catch (err) {
             toast.error(err.message || 'Failed to update profile.');
         } finally {
             setSaving(false);
         }
+    };
+
+    const profileDirty =
+        form.first_name !== savedProfile.first_name ||
+        form.last_name !== savedProfile.last_name ||
+        form.phone !== savedProfile.phone ||
+        (photoPreview || null) !== savedProfile.photo;
+
+    const handleCancelProfile = () => {
+        setForm({ first_name: savedProfile.first_name, last_name: savedProfile.last_name, phone: savedProfile.phone });
+        setPhotoPreview(savedProfile.photo);
+        if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
     /* ── Save budget ── */
@@ -217,8 +235,8 @@ const Profile = () => {
         }
     };
 
-    const displayName = form.first_name
-        ? `${form.first_name} ${form.last_name}`.trim()
+    const displayName = savedProfile.first_name
+        ? `${savedProfile.first_name} ${savedProfile.last_name}`.trim()
         : user?.user_metadata?.username || user?.email?.split('@')[0] || 'User';
 
     const initials = displayName.slice(0, 2).toUpperCase();
@@ -328,14 +346,24 @@ const Profile = () => {
                         </div>
                     </Field>
 
-                    <button
-                        type="submit"
-                        disabled={saving}
-                        className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 transition disabled:opacity-60"
-                    >
-                        {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                        {saving ? 'Saving…' : 'Save Profile'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <button
+                            type="submit"
+                            disabled={saving || !profileDirty}
+                            className="flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 transition disabled:opacity-60"
+                        >
+                            {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                            {saving ? 'Saving…' : 'Save Profile'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleCancelProfile}
+                            disabled={saving || !profileDirty}
+                            className="min-h-11 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition disabled:opacity-50"
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </form>
             </Section>
 

@@ -56,16 +56,32 @@ export async function seed(rows) {
     return data;
 }
 
-/** Delete every transaction the suite created. */
+/** Create a category of the test account; the name gets the E2E prefix. */
+export async function seedCategory(name) {
+    const { client, userId } = await testClient();
+    const { data, error } = await client.from('categories').insert({ name: PREFIX + name, user_id: userId }).select().single();
+    if (error) throw error;
+    return data;
+}
+
+/** Delete everything the suite created: transactions, planning rows and E2E categories. */
 export async function cleanup() {
-    const { client } = await testClient();
+    const { client, userId } = await testClient();
     // Rules first, so none adds a transaction back. These tables exist only after the planning
     // migration; a "table missing" error just means there is nothing to clean.
     await client.from('recurring_rules').delete().like('title', `${PREFIX}%`);
     await client.from('savings_goals').delete().like('name', `${PREFIX}%`);
     await client.from('accounts').delete().like('name', `${PREFIX}%`);
+    // Budgets have no name of their own: the suite only budgets its own E2E categories
+    const { data: cats } = await client.from('categories').select('id').eq('user_id', userId).like('name', `${PREFIX}%`);
+    const catIds = (cats ?? []).map((c) => c.id);
+    if (catIds.length) await client.from('category_budgets').delete().in('category_id', catIds);
     const { error } = await client.from('transactions').delete().like('title', `${PREFIX}%`);
     if (error) throw error;
+    if (catIds.length) {
+        const { error: catError } = await client.from('categories').delete().in('id', catIds);
+        if (catError) throw catError;
+    }
 }
 
 /** Sum of every transaction of the account, by type, straight from the database. */

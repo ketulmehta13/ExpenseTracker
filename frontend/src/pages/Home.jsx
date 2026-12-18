@@ -1,6 +1,5 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
     ArrowRight, CalendarDays, CornerDownLeft, Download, EyeOff, Lock, PieChart, PiggyBank,
     UserPlus, Zap,
@@ -10,41 +9,14 @@ import { useAuth } from '../context/AuthContext';
 import CategoryIcon from '../components/CategoryIcon';
 import dashboardPreview from '../assets/dashboard-preview.jpg';
 import { useTheme } from '../lib/theme';
-import BlurText from '../components/reactbits/BlurText';
-import ShinyText from '../components/reactbits/ShinyText';
-import SpotlightCard from '../components/reactbits/SpotlightCard';
 
-// WebGL background: its own chunk, fetched only on the landing page, after the first paint,
-// and never with "reduce motion" on. The app itself never loads it.
-const Waves = lazy(() => import('../components/reactbits/Waves'));
-
-/* Sentences the hero demo types, and what Quick Add makes of each */
+/* The sentence the demo shows, and what Quick Add makes of it */
 const EXAMPLES = [
     { text: 'spent 450 on groceries yesterday', amount: '₹450', category: 'Groceries', when: 'Yesterday', income: false },
-    { text: 'uber 320 to office today', amount: '₹320', category: 'Travel', when: 'Today', income: false },
-    { text: 'got salary 52000 on 1st', amount: '₹52,000', category: 'Salary', when: '1 Dec', income: true },
-    { text: 'pizza night 680 with friends', amount: '₹680', category: 'Food', when: 'Today', income: false },
 ];
 
 const QuickAddDemo = () => {
-    const reduce = useReducedMotion();
-    const [index, setIndex] = useState(0);
-    const [typed, setTyped] = useState(0);
-    const example = EXAMPLES[index];
-    const done = reduce || typed >= example.text.length;
-
-    useEffect(() => {
-        const next = () => { setTyped(0); setIndex((i) => (i + 1) % EXAMPLES.length); };
-        if (reduce) {
-            const t = setTimeout(next, 3500);
-            return () => clearTimeout(t);
-        }
-        const t = typed < example.text.length
-            ? setTimeout(() => setTyped((n) => n + 1), 42)
-            : setTimeout(next, 2600);
-        return () => clearTimeout(t);
-    }, [typed, index, reduce, example.text.length]);
-
+    const example = EXAMPLES[0];
     const chips = [
         { key: 'amount', node: <span className={`font-display text-base font-bold ${example.income ? 'text-income' : 'text-expense'}`}>{example.income ? '+' : '−'}{example.amount}</span> },
         { key: 'category', node: <><CategoryIcon name={example.category} className="h-6 w-6 rounded-md" size={13} /><span>{example.category}</span></> },
@@ -56,36 +28,17 @@ const QuickAddDemo = () => {
         <div aria-hidden="true" className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-2.5 text-left shadow-[0_1px_3px_rgba(31,31,31,0.06)] sm:p-3">
             <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary-light/50 px-4 py-3.5">
                 <Zap size={18} className="flex-shrink-0 text-primary" />
-                <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground sm:text-base">
-                    {reduce ? example.text : example.text.slice(0, typed)}
-                    <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[3px] animate-pulse bg-primary" />
-                </p>
+                <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground sm:text-base">{example.text}</p>
                 <span className="hidden items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground sm:flex">
                     Add <CornerDownLeft size={12} />
                 </span>
             </div>
-            <div className="flex min-h-[60px] flex-wrap items-center gap-2 px-1.5 pb-1 pt-2.5">
-                <AnimatePresence mode="wait">
-                    {done ? (
-                        <motion.div key={index} className="flex flex-wrap items-center gap-2" exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-                            {chips.map((c, i) => (
-                                <motion.span
-                                    key={c.key}
-                                    initial={{ opacity: 0, y: 6 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: reduce ? 0 : i * 0.08 }}
-                                    className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium text-foreground"
-                                >
-                                    {c.node}
-                                </motion.span>
-                            ))}
-                        </motion.div>
-                    ) : (
-                        <motion.span key="reading" exit={{ opacity: 0 }} className="px-1 text-sm text-muted-foreground">
-                            Reading your sentence…
-                        </motion.span>
-                    )}
-                </AnimatePresence>
+            <div className="flex flex-wrap items-center gap-2 px-1.5 pb-1 pt-2.5">
+                {chips.map((c) => (
+                    <span key={c.key} className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium text-foreground">
+                        {c.node}
+                    </span>
+                ))}
             </div>
         </div>
     );
@@ -181,40 +134,11 @@ const SectionTitle = ({ eyebrow, title, subtitle }) => (
     </div>
 );
 
-// Lines fade out behind the headline and towards the bottom, so the text always reads cleanly
-const HERO_FADE = 'radial-gradient(ellipse 55% 32% at 50% 22%, transparent 35%, black 100%), linear-gradient(to bottom, black 50%, transparent)';
-const HERO_MASK = { maskImage: HERO_FADE, WebkitMaskImage: HERO_FADE, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' };
-
-/** The animated hero background, started once the browser is idle. */
-const HeroBackground = ({ dark }) => {
-    const reduce = useReducedMotion();
-    const [ready, setReady] = useState(false);
-    useEffect(() => {
-        if (reduce) return undefined;
-        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
-        const cancel = window.cancelIdleCallback || clearTimeout;
-        const id = idle(() => setReady(true));
-        return () => cancel(id);
-    }, [reduce]);
-    if (!ready) return null;
-    return (
-        <div className="pointer-events-none absolute inset-0" style={HERO_MASK} aria-hidden="true">
-            <Suspense fallback={null}>
-                <Waves
-                    lineColor={dark ? '#3b6fb6' : '#9cc0f5'}
-                    accentColor={dark ? '#8ab4f8' : '#1a73e8'}
-                    spacing={14}
-                    amplitude={28}
-                    speed={0.45}
-                    opacity={dark ? 0.5 : 0.4}
-                    lightMode={!dark}
-                    mouseInteraction={false}
-                    clickRipple={false}
-                />
-            </Suspense>
-        </div>
-    );
-};
+// A fine grid of tiny blue dots behind the whole page: still, no animation
+const DOTS = (alpha) => ({
+    backgroundImage: `radial-gradient(rgba(66, 133, 244, ${alpha}) 1px, transparent 1.2px)`,
+    backgroundSize: '22px 22px',
+});
 
 const Home = () => {
     const navigate = useNavigate();
@@ -223,7 +147,7 @@ const Home = () => {
     const start = () => navigate(user ? '/dashboard' : '/register');
 
     return (
-        <div className="min-h-screen w-full bg-background font-sans text-foreground">
+        <div className="min-h-screen w-full bg-background font-sans text-foreground" style={DOTS(dark ? 0.22 : 0.18)}>
             {/* Header */}
             <header className="sticky top-0 z-50 border-b border-border bg-background">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
@@ -264,22 +188,14 @@ const Home = () => {
             <main>
                 {/* Hero */}
                 <section className="relative overflow-hidden">
-                    <HeroBackground dark={dark} />
                     <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-14 text-center sm:px-8 sm:pt-20">
                         <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card px-3.5 py-1.5 text-xs font-medium text-primary">
                             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                             Free, with no credit card
                         </span>
-                        <h1 className="sr-only">Your money, in plain English.</h1>
-                        <div aria-hidden="true">
-                            <BlurText
-                                text="Your money, in plain English."
-                                animateBy="words"
-                                delay={70}
-                                stepDuration={0.25}
-                                className="mx-auto mt-6 max-w-3xl justify-center font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl"
-                            />
-                        </div>
+                        <h1 className="mx-auto mt-6 max-w-3xl font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl">
+                            Your money, in plain English.
+                        </h1>
                         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                             Type what you spent the way you&apos;d say it. Expense Tracker fills in the amount, date and category,
                             keeps an eye on your budgets, and shows you where every rupee went.
@@ -289,8 +205,8 @@ const Home = () => {
                                 onClick={start}
                                 className="group flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                             >
-                                <ShinyText text="Get Started Free" color="#ffffff" shineColor="#bcd4fb" speed={3} />
-                                <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                                Get Started Free
+                                <ArrowRight size={16} />
                             </button>
                             {!user && (
                                 <button
@@ -327,12 +243,7 @@ const Home = () => {
                     <SectionTitle eyebrow="Features" title="Less typing. More knowing." subtitle="Everything you need to understand your spending, and nothing you don't." />
                     <div className="mt-12 grid gap-4 lg:grid-cols-3">
                         {FEATURES.map(({ icon: Icon, title, desc, Visual }) => (
-                            <SpotlightCard
-                                key={title}
-                                theme={dark ? 'dark' : 'light'}
-                                spotlightColor="rgba(26, 115, 232, 0.18)"
-                                className="flex flex-col rounded-2xl p-6"
-                            >
+                            <div key={title} className="flex flex-col rounded-2xl border border-border bg-card p-6">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                         <Icon size={17} />
@@ -343,13 +254,13 @@ const Home = () => {
                                 <div className="mt-auto">
                                     <Visual />
                                 </div>
-                            </SpotlightCard>
+                            </div>
                         ))}
                     </div>
                 </section>
 
                 {/* How it works */}
-                <section id="how" className="scroll-mt-20 border-y border-border bg-card/50">
+                <section id="how" className="scroll-mt-20 border-y border-border">
                     <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
                         <SectionTitle eyebrow="How it works" title="Three steps, then it runs itself" />
                         <ol className="mt-12 grid gap-6 md:grid-cols-3">

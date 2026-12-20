@@ -19,7 +19,7 @@ export default defineConfig({
     // Every signed-in test uses the same test account, so run one at a time
     workers: 1,
     fullyParallel: false,
-    retries: 0,
+    retries: process.env.CI ? 1 : 0, // CI talks to the live project over the network; a retry shows up as "flaky"
     timeout: 45_000,
     expect: { timeout: 10_000 },
     reporter: [['list']],
@@ -49,6 +49,38 @@ export default defineConfig({
             dependencies: ['setup'],
             use: { ...signedIn, viewport: { width: 618, height: 900 } },
         },
+
+        // Cross-browser runs (npm run test:e2e:all). The sign-in saved by `setup` is plain
+        // localStorage for this origin, so every browser reuses it.
+        { name: 'public-firefox', testMatch: /public\.spec\.js/, use: devices['Desktop Firefox'] },
+        {
+            name: 'signed-in-firefox',
+            testMatch: /app[\\/].*\.spec\.js/,
+            testIgnore: /mobile\.spec\.js/,
+            dependencies: ['setup'],
+            use: { ...devices['Desktop Firefox'], storageState: 'e2e/.auth/user.json' },
+        },
+        { name: 'public-webkit', testMatch: /public\.spec\.js/, use: devices['Desktop Safari'] },
+        {
+            name: 'signed-in-webkit',
+            testMatch: /app[\\/].*\.spec\.js/,
+            testIgnore: /mobile\.spec\.js/,
+            dependencies: ['setup'],
+            use: { ...devices['Desktop Safari'], storageState: 'e2e/.auth/user.json' },
+        },
+        {
+            // A real phone viewport with touch: the flows whose markup is the same on phones
+            // (the Transactions table becomes cards there, covered by mobile.spec.js)
+            name: 'phone',
+            testMatch: /(public|app[\\/](mobile|manage|failures|planning|settings))\.spec\.js/,
+            dependencies: ['setup'],
+            use: { ...devices['Pixel 7'], ...(process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL } : {}), storageState: 'e2e/.auth/user.json' },
+        },
+
+        // The screenshot pass (every page, light and dark, 375/768/1280): only on request
+        ...(process.env.E2E_SCREENSHOTS
+            ? [{ name: 'browser-check', testMatch: /browser-check\.spec\.js/, dependencies: ['setup'], use: signedIn }]
+            : []),
     ],
     webServer: {
         command: `npm run dev -- --port ${PORT} --strictPort`,

@@ -31,11 +31,16 @@ test('Reports shows totals, spending over time, by category and top expenses', a
 });
 
 test('totals reconcile: database = Transactions = Reports = Dashboard (All time)', async ({ page }) => {
-    const db = await dbTotals();
-
     await page.goto('/dashboard/transactions');
     const totals = page.getByText(/^Spent .*Earned /);
-    await expect(page.getByText(new RegExp(`^${db.count} of ${db.count} transactions$`))).toBeVisible();
+    // Opening the app can still book due recurring transactions, so compare once both agree
+    let db;
+    let attempt = 0;
+    await expect(async () => {
+        if (attempt++) await page.reload();
+        db = await dbTotals();
+        await expect(page.getByText(new RegExp(`^${db.count} of ${db.count} transactions$`))).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
     const [txSpent, txEarned] = (await totals.innerText()).split('·').map(money);
 
     await page.goto('/dashboard/analytics');

@@ -8,10 +8,11 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=public --project=signed-in --project=mobile-618",
     "test:e2e:public": "playwright test --project=public",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e:all": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.107.0",

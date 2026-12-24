@@ -192,7 +192,8 @@ const Home = () => {
                             Free, with no credit card
                         </span>
                         <h1 className="mx-auto mt-6 max-w-3xl font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl">
-                            Your money, in plain English.
+                            Master your{' '}
+                            <span className="bg-gradient-to-r from-primary-dark to-primary bg-clip-text text-transparent">money flow</span>.
                         </h1>
                         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                             Type what you spent the way you&apos;d say it. Expense Tracker fills in the amount, date and category,

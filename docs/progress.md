@@ -4,7 +4,7 @@ Stack found: React 19 + Vite 8, Tailwind v4 (CSS-first), react-router 7, rechart
 (auth + Postgres with RLS), Playwright E2E against the live test account; ml-service is FastAPI
 (Python 3.13) with pytest, ruff and evaluation gates; migrations are replayed in CI with PGlite.
 
-Last updated: 20 Dec 2026.
+Last updated: 24 Dec 2026.
 
 ## DONE
 - Archly theme, light and dark (153100e). Settings: header name updates on save, Cancel (72909c4).
@@ -18,15 +18,16 @@ Last updated: 20 Dec 2026.
 - Forms on Budgets / Recurring / Goals / Accounts: focus no longer jumps back to the first field
   on each keystroke; errors clear on edit; too-large amounts refused. Overall monthly limit
   ("All spending") on Budgets with a warning after an expense passes it (913e227).
+- Landing headline "Master your money flow." (a71c4ce). Screenshot pass of every page, light
+  and dark, at 375 / 768 / 1280, and its fixes (see docs/browser-test-findings.md).
 - Firefox, WebKit and Pixel 7 Playwright projects; CI runs unit tests, and E2E on main once the
   secrets exist.
 
 ## IN PROGRESS
-- Full Chromium suite, then Firefox / WebKit / phone; three clean runs.
-- Screenshot pass (light and dark, 375 / 768 / 1280) and `docs/browser-test-findings.md`.
+- Firefox: a few tests time out in full runs (Transactions slow to load on this PC); they pass alone.
 
 ## TODO
-- `docs/final-report.md`, push.
+- (none) See `docs/final-report.md` and `docs/browser-test-findings.md`.
 
 ## BLOCKED
 - E2E in CI needs repository secrets: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,

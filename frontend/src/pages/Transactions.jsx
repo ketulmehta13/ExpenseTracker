@@ -519,8 +519,8 @@ const Transactions = () => {
                 </div>
 
                 {/* ── Quick periods, and what was spent and earned in the filtered list ── */}
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1">
+                <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+                    <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1">
                         {QUICK_PERIODS.map((p) => (
                             <button
                                 key={p.id}

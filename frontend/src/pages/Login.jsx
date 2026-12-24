@@ -135,7 +135,7 @@ const Login = () => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:opacity-95 active:scale-[.98] disabled:opacity-60"
+                            className="mt-2 w-full min-h-11 flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:opacity-95 active:scale-[.98] disabled:opacity-60"
                         >
                             {isLoading && <Loader2 size={16} className="animate-spin" />}
                             {isLoading ? 'Signing in…' : 'Sign in'}

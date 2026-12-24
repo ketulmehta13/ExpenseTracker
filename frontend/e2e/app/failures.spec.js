@@ -57,7 +57,7 @@ test('with the ML service down, the dashboard still loads and Quick Add says to 
 
     // The manual path still works
     await page.goto('/dashboard/transactions');
-    await expect(page.getByRole('heading', { name: 'Transactions' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Transactions', exact: true })).toBeVisible();
     expect(errors).toEqual([]);
 });
 

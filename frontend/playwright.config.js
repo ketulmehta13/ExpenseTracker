@@ -72,9 +72,16 @@ export default defineConfig({
             // A real phone viewport with touch: the flows whose markup is the same on phones
             // (the Transactions table becomes cards there, covered by mobile.spec.js)
             name: 'phone',
-            testMatch: /(public|app[\\/](mobile|manage|failures|planning|settings))\.spec\.js/,
+            testMatch: /app[\\/](mobile|manage|failures|planning|settings)\.spec\.js/,
             dependencies: ['setup'],
             use: { ...devices['Pixel 7'], ...(process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL } : {}), storageState: 'e2e/.auth/user.json' },
+        },
+
+        // The signed-out pages on the same phone, without a saved sign-in
+        {
+            name: 'phone-public',
+            testMatch: /public\.spec\.js/,
+            use: { ...devices['Pixel 7'], ...(process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL } : {}) },
         },
 
         // The screenshot pass (every page, light and dark, 375/768/1280): only on request
